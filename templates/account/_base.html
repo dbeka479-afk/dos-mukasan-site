@@ -1,0 +1,70 @@
+{% load i18n %}<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE|default:'ru' }}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="same-origin">
+  <title>{% block title %}{% endblock %} · Дос-Мукасан</title>
+  <style>
+    :root { --gold: #E2D797; --gold-light: #F6E8A8; --bg: #721E1E; --panel: #5B1717; --text: #F5EAB6; --muted: #D0C48F; --line: rgba(226,215,151,0.3); }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { font-size: 17px; }
+    body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center;
+           padding: 2rem 1rem; background: var(--bg); color: var(--text);
+           font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; line-height: 1.6; }
+    .account-card { width: 100%; max-width: 30rem; padding: 2.2rem 2rem; background: var(--panel);
+                    border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 24px 60px rgba(0,0,0,0.3); }
+    .container, .row, .col-md-5 { display: block; width: 100%; margin: 0; padding: 0; }
+    h1 { margin: 0 0 1rem; font-family: Georgia, 'Times New Roman', serif; font-size: 1.7rem; font-weight: 600; line-height: 1.25; color: var(--gold-light); }
+    h2 { margin: 1.4rem 0 0.6rem; font-family: Georgia, serif; font-size: 1.2rem; color: var(--gold-light); }
+    p { margin: 0 0 1rem; color: var(--muted); }
+    a { color: var(--gold-light); }
+    code { overflow-wrap: anywhere; color: var(--gold-light); }
+    hr { border: 0; border-top: 1px solid var(--line); margin: 1.4rem 0; }
+    ul { padding-left: 1.2rem; color: var(--muted); }
+    img { max-width: 100%; height: auto; border-radius: 8px; }
+    .bg-white { background: #fff; padding: 8px; }
+
+    table { width: 100%; border-collapse: collapse; margin-bottom: 1.2rem; }
+    th, td { display: block; padding: 0; text-align: left; }
+    th { margin-top: 0.9rem; }
+    label { display: block; margin-bottom: 0.3rem; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.04em; color: var(--gold); }
+    input[type=text], input[type=password], input[type=email], input[type=number], input[type=tel], select {
+      width: 100%; padding: 0.75rem 0.9rem; font: inherit; color: var(--text);
+      background: rgba(0,0,0,0.28); border: 1px solid var(--line); border-radius: 10px; }
+    input:focus-visible, select:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid var(--gold-light); outline-offset: 3px; }
+    input[type=radio], input[type=checkbox] { margin-right: 0.5rem; accent-color: var(--gold); }
+    .helptext, .form-text { display: block; margin-top: 0.3rem; font-size: 0.8rem; color: var(--muted); }
+    .errorlist { margin: 0.4rem 0 0; padding: 0; list-style: none; font-size: 0.85rem; color: #FFC9B8; }
+    .alert { padding: 0.8rem 1rem; border: 1px solid var(--line); border-radius: 10px; background: rgba(0,0,0,0.22); }
+
+    .btn { display: inline-block; margin: 0.3rem 0.4rem 0 0; padding: 0.7rem 1.5rem; font: inherit; font-size: 0.85rem; font-weight: 700;
+           letter-spacing: 0.05em; text-decoration: none; cursor: pointer; border-radius: 100px; border: 1px solid var(--gold); background: transparent; color: var(--gold); }
+    .btn-primary { background: var(--gold); color: #2A0909; }
+    .btn-primary:hover { background: var(--gold-light); }
+    .btn-secondary:hover, .btn-link:hover { background: rgba(226,215,151,0.14); }
+    .btn-link { border-color: transparent; }
+    .btn-block { display: block; width: 100%; text-align: center; }
+    .btn:disabled { display: none; }
+    .float-right { float: right; }
+    input[type=submit][hidden] { display: none; }
+
+    .account-foot { width: 100%; max-width: 30rem; margin-top: 1.2rem; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 1.5rem; font-size: 0.85rem; }
+    .account-foot a { color: var(--muted); text-decoration: none; }
+    .account-foot a:hover { color: var(--gold-light); }
+  </style>
+  {% block extra_media %}{% endblock %}
+</head>
+<body>
+  <main class="account-card">
+    {% block content_wrapper %}
+      {% block content %}{% endblock %}
+    {% endblock %}
+  </main>
+  <nav class="account-foot">
+    <a href="/">← {% trans "Вернуться на сайт" %}</a>
+    {% if not user.is_authenticated %}<a href="{% url 'password_reset' %}">{% trans "Забыли пароль?" %}</a>{% endif %}
+  </nav>
+</body>
+</html>

@@ -1,0 +1,47 @@
+.bio-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 8px;
+  background: #1a1a1a;
+  border: 1px solid #333;
+  border-bottom: none;
+  border-radius: 4px 4px 0 0;
+}
+
+.bio-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  height: 28px;
+  padding: 0 8px;
+  background: #2a2a2a;
+  border: 1px solid #444;
+  border-radius: 3px;
+  color: #ccc;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+  white-space: nowrap;
+}
+.bio-btn:hover {
+  background: #c8b850;
+  border-color: #c8b850;
+  color: #000;
+}
+.bio-btn--bold  { font-weight: 900; }
+.bio-btn--italic { font-style: italic; }
+
+.bio-toolbar-hint {
+  margin-left: 8px;
+  font-size: 11px;
+  color: #666;
+  font-style: italic;
+}
+
+textarea[name="bio_full"],
+textarea[name="bio_short"] {
+  border-radius: 0 0 4px 4px !important;
+}

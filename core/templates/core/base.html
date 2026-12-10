@@ -1,0 +1,315 @@
+{% load i18n static %}
+<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE }}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}{{ page_title|default:"Дос-Мукасан" }}{% endblock %}</title>
+  <meta name="description" content="{% block meta_description %}{% blocktrans %}Официальный цифровой архив легендарного казахстанского ансамбля «Дос-Мұқасан», основанного в 1967 году студентами Казахского политехнического института.{% endblocktrans %}{% endblock %}">
+  <meta name="keywords" content="{% block meta_keywords %}Дос-Мукасан, Дос-Мұқасан, Dos-Mukasan, казахская музыка, казахский ансамбль, Досым Сулеев, музыкальный архив, история Казахстана{% endblock %}">
+  <meta name="robots" content="index, follow">
+
+  <meta property="og:site_name" content="Дос-Мукасан">
+  <meta property="og:type"      content="{% block og_type %}website{% endblock %}">
+  <meta property="og:title"     content="{% block og_title %}{{ page_title|default:'Дос-Мукасан — Легенда казахской музыки' }}{% endblock %}">
+  <meta property="og:description" content="{% block og_description %}{% blocktrans %}Официальный цифровой архив легендарного казахстанского ансамбля «Дос-Мұқасан», основанного в 1967 году.{% endblocktrans %}{% endblock %}">
+  <meta property="og:url"       content="{{ request.build_absolute_uri }}">
+  {% block og_image %}<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'core/img/dos-m.jpg' %}">{% endblock %}
+  <meta property="og:image:width"  content="1200">
+  <meta property="og:image:height" content="630">
+
+  <meta name="twitter:card"        content="summary_large_image">
+  <meta name="twitter:title"       content="{{ page_title|default:'Дос-Мукасан' }}">
+  <meta name="twitter:description" content="{% block twitter_description %}{% blocktrans %}Официальный цифровой архив ансамбля «Дос-Мұқасан» — голос эпохи, душа народа.{% endblocktrans %}{% endblock %}">
+  {% block twitter_image %}<meta name="twitter:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'core/img/dos-m.jpg' %}">{% endblock %}
+
+  <link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
+
+  {% if LANGUAGE_CODE == 'kk' or LANGUAGE_CODE == 'en' %}
+    {% with raw=request.path|slice:"3:" host=request.scheme|add:"://"|add:request.get_host %}
+    <link rel="alternate" hreflang="ru"        href="{{ host }}{{ raw }}">
+    <link rel="alternate" hreflang="kk"        href="{{ host }}/kk{{ raw }}">
+    <link rel="alternate" hreflang="en"        href="{{ host }}/en{{ raw }}">
+    <link rel="alternate" hreflang="x-default" href="{{ host }}{{ raw }}">
+    {% endwith %}
+  {% else %}
+    {% with raw=request.path host=request.scheme|add:"://"|add:request.get_host %}
+    <link rel="alternate" hreflang="ru"        href="{{ host }}{{ raw }}">
+    <link rel="alternate" hreflang="kk"        href="{{ host }}/kk{{ raw }}">
+    <link rel="alternate" hreflang="en"        href="{{ host }}/en{{ raw }}">
+    <link rel="alternate" hreflang="x-default" href="{{ host }}{{ raw }}">
+    {% endwith %}
+  {% endif %}
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "MusicGroup",
+    "name": "Дос-Мұқасан",
+    "alternateName": ["Dos-Mukasan", "Дос-Мукасан"],
+    "foundingDate": "1967",
+    "foundingLocation": { "@type": "Place", "name": "Алматы, Казахстан" },
+    "genre": ["Казахская эстрада", "Поп-музыка"],
+    "url": "{{ request.scheme }}://{{ request.get_host }}"
+  }
+  </script>
+  {% block schema_org %}{% endblock %}
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=Nunito+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="{% static 'core/css/main.css' %}?v=33">
+
+  {% block extra_head %}{% endblock %}
+  <link rel="stylesheet" id="responsiveStyles" href="{% static 'core/css/responsive.css' %}?v=6">
+  <link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48" href="{% static 'core/img/favicon-vinyl.ico' %}">
+  <link rel="icon" type="image/png" sizes="32x32" href="{% static 'core/img/favicon-vinyl-32.png' %}">
+  <link rel="icon" type="image/png" sizes="192x192" href="{% static 'core/img/favicon-vinyl-192.png' %}">
+  <link rel="apple-touch-icon" sizes="180x180" href="{% static 'core/img/favicon-vinyl-180.png' %}">
+  <meta name="theme-color" content="#721E1E">
+</head>
+<body>
+
+<nav class="nav" id="mainNav">
+  <div class="nav__inner">
+
+    <a href="{% url 'core:home' %}" class="nav__logo">
+      <span class="nav__brand-copy">
+        <img src="{% static 'core/img/logo-wordmark.png' %}" alt="Дос-Мукасан" class="nav__logo-img">
+        <span class="nav__logo-sub">1967 · {% trans "Алматы" %}</span>
+      </span>
+    </a>
+
+    <ul class="nav__links">
+      <li><a href="{% url 'core:home' %}"
+        {% if request.resolver_match.url_name == 'home' %}class="active"{% endif %}>{% trans "Главная" %}</a></li>
+
+      <li class="nav__item--dropdown">
+        <a href="{% url 'core:history_idols' %}" class="nav__link--hint
+          {% if request.resolver_match.url_name == 'history_birth' or request.resolver_match.url_name == 'history_idols' or request.resolver_match.url_name == 'history_prehistory' or request.resolver_match.url_name == 'history_recognition' or request.resolver_match.url_name == 'history_recognition_reviews' or request.resolver_match.url_name == 'history_recognition_concerts' or request.resolver_match.url_name == 'history_recognition_lineup' or request.resolver_match.url_name == 'history_recognition_repertoire' or request.resolver_match.url_name == 'history_glory' or request.resolver_match.url_name == 'history_choice' or request.resolver_match.url_name == 'history_phenomenon' or request.resolver_match.url_name == 'history_anniversaries' %}active{% endif %}">{% trans "Страницы истории" %}</a>
+        <div class="nav__dropdown">
+          <a href="{% url 'core:history_prehistory' %}" class="nav__dropdown-link">{% trans "Предыстория ансамбля" %}</a>
+          <a href="{% url 'core:history_birth' %}" class="nav__dropdown-link">{% trans "Рождение и становление ансамбля" %}</a>
+          <div class="nav__dropdown-item--nested">
+            <a href="{% url 'core:history_recognition' %}" class="nav__dropdown-link nav__dropdown-link--nested">
+              {% trans "Признание" %}<span class="nav__dropdown-caret">›</span>
+            </a>
+            <div class="nav__subdropdown">
+              <a href="{% url 'core:history_recognition_reviews' %}" class="nav__dropdown-link">{% trans "Смотры, конкурсы, фестивали" %}</a>
+              <a href="{% url 'core:history_recognition_concerts' %}" class="nav__dropdown-link">{% trans "Концерты" %}</a>
+              <a href="{% url 'core:history_recognition_lineup' %}" class="nav__dropdown-link">{% trans "Состав ансамбля" %}</a>
+              <a href="{% url 'core:history_recognition_repertoire' %}" class="nav__dropdown-link">{% trans "Репертуар" %}</a>
+            </div>
+          </div>
+          <a href="{% url 'core:history_glory' %}" class="nav__dropdown-link">{% trans "В зените славы" %}</a>
+          <a href="{% url 'core:history_choice' %}" class="nav__dropdown-link">{% trans "Сложный выбор" %}</a>
+          <a href="{% url 'core:history_phenomenon' %}" class="nav__dropdown-link">{% trans "Феномен ансамбля «Дос-Мукасан»" %}</a>
+          <a href="{% url 'core:history_anniversaries' %}" class="nav__dropdown-link">{% trans "И снова вместе" %}</a>
+        </div>
+      </li>
+
+      <li><a href="{% url 'core:members' %}"
+        {% if request.resolver_match.url_name == 'members' or request.resolver_match.url_name == 'member_detail' %}class="active"{% endif %}>{% trans "Состав" %}</a></li>
+
+      <li><a href="{% url 'core:music' %}"
+        {% if request.resolver_match.url_name == 'music' %}class="active"{% endif %}>{% trans "Репертуар" %}</a></li>
+
+      <li><a href="{% url 'core:gallery' %}"
+        {% if request.resolver_match.url_name == 'gallery' %}class="active"{% endif %}>{% trans "Галерея" %}</a></li>
+
+      <li><a href="{% url 'core:archive' %}"
+        {% if request.resolver_match.url_name == 'archive' or request.resolver_match.url_name == 'archive_detail' %}class="active"{% endif %}>{% trans "Публикации" %}</a></li>
+    </ul>
+
+    <div class="lang-switch">
+      <button onclick="switchLang('ru')" class="lang-switch__btn {% if LANGUAGE_CODE == 'ru' %}lang-switch__btn--active{% endif %}">RU</button>
+      <span class="lang-switch__sep">|</span>
+      <button onclick="switchLang('kk')" class="lang-switch__btn {% if LANGUAGE_CODE == 'kk' %}lang-switch__btn--active{% endif %}">KK</button>
+      <span class="lang-switch__sep">|</span>
+      <button onclick="switchLang('en')" class="lang-switch__btn {% if LANGUAGE_CODE == 'en' %}lang-switch__btn--active{% endif %}">EN</button>
+    </div>
+
+    <button class="nav__burger" id="navBurger" aria-controls="navMobile" aria-expanded="false" aria-label="{% trans 'Меню' %}">
+      <span></span><span></span><span></span>
+    </button>
+
+  </div>
+</nav>
+
+<div class="nav__mobile-menu" id="navMobile">
+  <a href="{% url 'core:home' %}">{% trans "Главная" %}</a>
+  <a href="{% url 'core:history_idols' %}">{% trans "Страницы истории" %}</a>
+  <a href="{% url 'core:members' %}">{% trans "Состав" %}</a>
+  <a href="{% url 'core:music' %}">{% trans "Репертуар" %}</a>
+  <a href="{% url 'core:gallery' %}">{% trans "Галерея" %}</a>
+  <a href="{% url 'core:archive' %}">{% trans "Публикации" %}</a>
+
+  <div class="lang-switch lang-switch--mobile">
+    <button onclick="switchLang('ru')" class="lang-switch__btn {% if LANGUAGE_CODE == 'ru' %}lang-switch__btn--active{% endif %}">RU</button>
+    <span class="lang-switch__sep">|</span>
+    <button onclick="switchLang('kk')" class="lang-switch__btn {% if LANGUAGE_CODE == 'kk' %}lang-switch__btn--active{% endif %}">KK</button>
+    <span class="lang-switch__sep">|</span>
+    <button onclick="switchLang('en')" class="lang-switch__btn {% if LANGUAGE_CODE == 'en' %}lang-switch__btn--active{% endif %}">EN</button>
+  </div>
+</div>
+
+<main>{% block content %}{% endblock %}</main>
+
+<div id="gpBar" class="gp-bar" style="display:none">
+  <div id="gpProgress" class="gp-bar__progress">
+    <div id="gpFill" class="gp-bar__progress-fill"></div>
+  </div>
+  <div class="gp-bar__row">
+
+    <div id="gpLeft" class="gp-bar__left">
+      <div id="gpCover" class="gp-bar__cover">♪</div>
+      <div class="gp-bar__info">
+        <div id="gpTitle" class="gp-bar__title">—</div>
+        <div id="gpAlbum" class="gp-bar__album">{% trans "Дос-Мукасан" %}</div>
+      </div>
+
+      <button id="gpExpandBtn" class="gp-btn" title="{% trans 'Открыть полный плеер' %}" onclick="window.gp_openFull()" style="color:rgba(255,255,255,0.4);width:calc(30 * var(--u));height:calc(30 * var(--u))">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="18 15 12 9 6 15"/></svg>
+      </button>
+    </div>
+
+    <div class="gp-bar__controls">
+      <button id="gpShuffleBtn" class="gp-btn" title="{% trans 'Перемешать' %}" onclick="window.gp_shuffle()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 3 21 3 21 8"/><polyline points="16 21 21 21 21 16"/><path d="M4 20 21 3"/><path d="M21 20 16 20 4 4 9 4"/></svg>
+      </button>
+      <button id="gpPrevBtn" class="gp-btn" title="{% trans 'Предыдущая' %}" onclick="window.gp_prev()">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 20 9 12l10-8v16zM5 4h2v16H5z"/></svg>
+      </button>
+      <button id="gpPlayBtn" class="gp-btn gp-btn--play" title="{% trans 'Воспроизвести / Пауза' %}" onclick="window.gp_togglePlay()">
+        <span id="gpPlayIcon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v14l11-7-11-7z"/></svg></span>
+      </button>
+      <button id="gpNextBtn" class="gp-btn" title="{% trans 'Следующая' %}" onclick="window.gp_next()">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 4l10 8-10 8V4zm14 0h-2v16h2z"/></svg>
+      </button>
+      <button id="gpRepeatBtn" class="gp-btn" title="{% trans 'Повтор' %}" onclick="window.gp_repeat()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+      </button>
+    </div>
+
+    <div class="gp-bar__right">
+      <span id="gpTime" class="gp-bar__time">0:00 / 0:00</span>
+      <button id="gpLyricsBarBtn" class="gp-btn" title="{% trans 'Текст песни' %}" onclick="window.gp_toggleLyrics()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="14" y2="18"/></svg>
+      </button>
+      <div id="gpVolWrap" class="gp-vol-wrap">
+        <button id="gpVolBtn" class="gp-btn" title="{% trans 'Громкость' %}" onclick="window.gp_toggleVol()">
+          <svg id="gpVolIcon" viewBox="0 0 24 24" fill="currentColor"><path d="M11 5L6 9H2v6h4l5 4V5zm4.07 1.93a8 8 0 0 1 0 11.14M13.83 8.17a4 4 0 0 1 0 5.66"/></svg>
+        </button>
+        <div id="gpVolPopover" class="gp-vol-popover">
+          <input id="gpVol" type="range" class="gp-vol-vertical" min="0" max="100" value="80" title="{% trans 'Громкость' %}" orient="vertical">
+        </div>
+      </div>
+      <button id="gpCloseBtn" class="gp-btn gp-btn--close" title="{% trans 'Закрыть плеер' %}" onclick="window.gp_close()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+  </div>
+  <audio id="gpAudio"></audio>
+</div>
+
+<div id="gpFull" class="gp-full">
+  <div id="gpFullBg" class="gp-full__bg"></div>
+  <div class="gp-full__overlay"></div>
+  <div id="gpFullInner" class="gp-full__inner">
+    <button id="gpLyricsBtn" class="gp-full__lyrics-btn" title="{% trans 'Текст песни' %}" onclick="window.gp_toggleLyrics()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="14" y2="18"/></svg>
+    </button>
+    <button id="gpFullClose" class="gp-full__close" title="{% trans 'Свернуть' %}" onclick="window.gp_closeFull()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+    </button>
+    <div class="gp-full__cover-art">
+      <div id="gpFullCoverImg" class="gp-full__cover-img">♪</div>
+    </div>
+    <div class="gp-full__meta">
+      <div id="gpFullTitle" class="gp-full__title">—</div>
+      <div id="gpFullAlbum" class="gp-full__album">{% trans "Дос-Мукасан" %}</div>
+    </div>
+    <div id="gpLyricsPanel" class="gp-full__lyrics">
+      <div class="gp-full__lyrics-head">
+        <div id="gpLyricsCover" class="gp-full__lyrics-cover">♪</div>
+        <div class="gp-full__lyrics-meta">
+          <div id="gpLyricsTitle" class="gp-full__lyrics-title">—</div>
+          <div id="gpLyricsAlbum" class="gp-full__lyrics-album">{% trans "Дос-Мукасан" %}</div>
+        </div>
+      </div>
+      <div id="gpLyricsText" class="gp-full__lyrics-text">{% trans "Текст песни ещё не добавлен." %}</div>
+    </div>
+    <div class="gp-full__progress-wrap">
+      <div id="gpFullProgress" class="gp-full__progress">
+        <div id="gpFullFill"  class="gp-full__progress-fill"></div>
+        <div id="gpFullThumb" class="gp-full__progress-thumb"></div>
+      </div>
+      <div class="gp-full__times">
+        <span id="gpFullCurrent">0:00</span>
+        <span id="gpFullTotal">0:00</span>
+      </div>
+    </div>
+    <div class="gp-full__controls">
+      <button id="gpFullShuffleBtn" class="gp-full__btn" title="{% trans 'Перемешать' %}" onclick="window.gp_shuffle()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 3 21 3 21 8"/><polyline points="16 21 21 21 21 16"/><path d="M4 20 21 3"/><path d="M21 20 16 20 4 4 9 4"/></svg>
+      </button>
+      <button id="gpFullPrevBtn" class="gp-full__btn gp-full__btn--nav" onclick="window.gp_prev()">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 20 9 12l10-8v16zM5 4h2v16H5z"/></svg>
+      </button>
+      <button id="gpFullPlayBtn" class="gp-full__btn gp-full__btn--play" onclick="window.gp_togglePlay()">
+        <span id="gpFullPlayIcon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v14l11-7-11-7z"/></svg></span>
+      </button>
+      <button id="gpFullNextBtn" class="gp-full__btn gp-full__btn--nav" onclick="window.gp_next()">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 4l10 8-10 8V4zm14 0h-2v16h2z"/></svg>
+      </button>
+      <button id="gpFullRepeatBtn" class="gp-full__btn" title="{% trans 'Повтор' %}" onclick="window.gp_repeat()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+      </button>
+    </div>
+    <div class="gp-full__vol-row">
+      <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16" style="opacity:0.45;flex-shrink:0"><path d="M11 5L6 9H2v6h4l5 4V5z"/></svg>
+      <input id="gpFullVol" type="range" class="gp-full__vol-slider" min="0" max="100" value="80">
+      <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16" style="opacity:0.45;flex-shrink:0"><path d="M11 5L6 9H2v6h4l5 4V5zm4.07 1.93a8 8 0 0 1 0 11.14"/></svg>
+    </div>
+  </div>
+</div>
+
+<footer class="footer">
+
+  <div class="footer__inner">
+    <div>
+      <div class="footer__logo"><img src="{% static 'core/img/logo-wordmark.png' %}" alt="Дос-Мукасан" class="footer__logo-img"></div>
+      <p class="footer__tagline">{% trans "Голос эпохи. Душа народа." %}</p>
+      <p style="font-size:0.8rem;color:var(--text-dim);margin-top:0.12rem;line-height:1.4">{% trans "1967 — настоящее время" %}</p>
+    </div>
+    <div>
+      <h4 class="footer__col-title">{% trans "Навигация" %}</h4>
+      <nav class="footer__nav">
+        <a href="{% url 'core:home' %}#about">{% trans "О проекте" %}</a>
+        <a href="{% url 'core:news_list' %}">{% trans "Новости" %}</a>
+        <a href="{% url 'core:contact' %}">{% trans "Контакты" %}</a>
+      </nav>
+    </div>
+    <div>
+      <h4 class="footer__col-title"><a href="{% url 'core:home' %}#about">{% trans "О проекте" %}</a></h4>
+      <p class="footer__info">{% trans "Цифровой музей-архив создан студентами Satbayev University." %}</p>
+    </div>
+  </div>
+
+  {% now "Y" as copyright_year %}
+  <div class="footer__bottom">
+    <p class="footer__copyright">{% blocktrans with year=copyright_year %}Copyright © {{ year }} Дос-Мұқасан. Все права защищены.{% endblocktrans %}</p>
+    <div class="footer__credits">
+      <p>{% trans "Автор идеи и контента" %}: <span class="footer__credit-name">Сулеева Л.Б.</span></p>
+      <p>{% trans "Разработчики" %}: <span class="footer__credit-name">Пралы.Б.Б.</span>, <span class="footer__credit-name">Ибрагим А.Т.</span></p>
+    </div>
+  </div>
+</footer>
+
+<script src="{% static 'core/js/main.js' %}?v=18"></script>
+{% block extra_js %}{% endblock %}
+<script src="{% static 'core/js/global-player.js' %}?v=13"></script>
+
+</body>
+</html>

@@ -1,0 +1,38 @@
+{% load i18n %}
+<nav class="hist-toc" aria-label="{% trans 'Главы истории ансамбля' %}">
+  <a href="{% url 'core:history_prehistory' %}" class="hist-toc__item">
+    <span class="hist-toc__num">1</span>
+    <span class="hist-toc__title">{% trans "Предыстория ансамбля" %}</span>
+    <span class="hist-toc__arrow">→</span>
+  </a>
+  <a href="{% url 'core:history_birth' %}" class="hist-toc__item">
+    <span class="hist-toc__num">2</span>
+    <span class="hist-toc__title">{% trans "Рождение и становление ансамбля" %}</span>
+    <span class="hist-toc__arrow">→</span>
+  </a>
+  <a href="{% url 'core:history_recognition' %}" class="hist-toc__item">
+    <span class="hist-toc__num">3</span>
+    <span class="hist-toc__title">{% trans "Признание" %}</span>
+    <span class="hist-toc__arrow">→</span>
+  </a>
+  <a href="{% url 'core:history_glory' %}" class="hist-toc__item">
+    <span class="hist-toc__num">4</span>
+    <span class="hist-toc__title">{% trans "В зените славы" %}</span>
+    <span class="hist-toc__arrow">→</span>
+  </a>
+  <a href="{% url 'core:history_choice' %}" class="hist-toc__item">
+    <span class="hist-toc__num">5</span>
+    <span class="hist-toc__title">{% trans "Сложный выбор" %}</span>
+    <span class="hist-toc__arrow">→</span>
+  </a>
+  <a href="{% url 'core:history_phenomenon' %}" class="hist-toc__item">
+    <span class="hist-toc__num">6</span>
+    <span class="hist-toc__title">{% trans "Феномен ансамбля «Дос-Мукасан»" %}</span>
+    <span class="hist-toc__arrow">→</span>
+  </a>
+  <a href="{% url 'core:history_anniversaries' %}" class="hist-toc__item">
+    <span class="hist-toc__num">7</span>
+    <span class="hist-toc__title">{% trans "И снова вместе" %}</span>
+    <span class="hist-toc__arrow">→</span>
+  </a>
+</nav>

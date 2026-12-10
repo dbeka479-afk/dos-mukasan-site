@@ -1,0 +1,1 @@
+web: python manage.py collectstatic --noinput --settings=dos_mukasan.settings_prod && python manage.py migrate --settings=dos_mukasan.settings_prod && gunicorn dos_mukasan.wsgi:application --bind 0.0.0.0:$PORT

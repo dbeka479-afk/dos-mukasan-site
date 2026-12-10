@@ -1,0 +1,37 @@
+{% load i18n %}
+{% trans "Автор не указан" as unknown_author %}
+<div class="arch-results" data-page-title="{{ page_title }}">
+  <div class="arch-results-head">
+    <h2 class="arch-results-title">{{ period_title }}</h2>
+    <span class="arch-count" role="status">{% trans "Найдено:" %} <strong>{{ documents|length }}</strong></span>
+  </div>
+  <div class="arch-grid">
+    {% for doc in documents %}
+    <a href="{% url 'core:archive_detail' doc.pk %}" class="arch-card">
+      <div class="arch-card__preview">
+        {% with cover=doc.card_image %}
+          {% if cover %}
+          <img src="{{ cover.url }}" alt="{{ doc.display_title }}" loading="lazy" decoding="async" width="560" height="300">
+          {% else %}
+          <div class="arch-card__placeholder" aria-hidden="true">
+            <svg viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="currentColor" stroke-width="1.5">
+              <circle cx="32" cy="21" r="10"/>
+              <path d="M13 55v-5a19 19 0 0 1 38 0v5" stroke-linecap="round"/>
+            </svg>
+          </div>
+          {% endif %}
+        {% endwith %}
+      </div>
+      <div class="arch-card__body">
+        <h3 class="arch-card__title">{{ doc.display_title }}</h3>
+        <p class="arch-card__author">{{ doc.display_author|default:unknown_author }}</p>
+      </div>
+    </a>
+    {% empty %}
+    <div class="arch-empty">
+      <h3>{% trans "Материалов пока нет" %}</h3>
+      <p>{% trans "Попробуйте другое название или измените фильтры." %}</p>
+    </div>
+    {% endfor %}
+  </div>
+</div>

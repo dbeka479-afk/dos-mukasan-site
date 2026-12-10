@@ -1,0 +1,10 @@
+{% load i18n %}
+{% with current=request.resolver_match.url_name %}
+<nav class="recognition-nav" aria-label="{% trans 'Признание' %}">
+  <a href="{% url 'core:history_recognition' %}"{% if current == 'history_recognition' %} aria-current="page"{% endif %}>{% trans "Признание" %}</a>
+  <a href="{% url 'core:history_recognition_reviews' %}"{% if current == 'history_recognition_reviews' %} aria-current="page"{% endif %}>{% trans "Смотры, конкурсы, фестивали" %}</a>
+  <a href="{% url 'core:history_recognition_concerts' %}"{% if current == 'history_recognition_concerts' %} aria-current="page"{% endif %}>{% trans "Концерты" %}</a>
+  <a href="{% url 'core:history_recognition_lineup' %}"{% if current == 'history_recognition_lineup' %} aria-current="page"{% endif %}>{% trans "Состав ансамбля" %}</a>
+  <a href="{% url 'core:history_recognition_repertoire' %}"{% if current == 'history_recognition_repertoire' %} aria-current="page"{% endif %}>{% trans "Репертуар" %}</a>
+</nav>
+{% endwith %}

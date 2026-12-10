@@ -1,0 +1,331 @@
+{% extends 'core/base.html' %}
+{% load i18n static %}
+{% block title %}{{ page_title }}{% endblock %}
+{% block meta_description %}{{ doc.title }}{% if doc.year %} ({{ doc.year }}){% endif %} — {{ doc.description|striptags|truncatechars:130 }}{% endblock %}
+{% block og_description %}{{ doc.title }}{% if doc.year %} ({{ doc.year }}){% endif %} · {% trans "Электронный архив ансамбля «Дос-Мұқасан»." %} {{ doc.description|striptags|truncatechars:100 }}{% endblock %}
+{% block og_image %}{% if doc.preview_image %}<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ doc.preview_image.url }}">{% else %}<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'core/img/dos-m.jpg' %}">{% endif %}{% endblock %}
+{% block twitter_image %}{% if doc.preview_image %}<meta name="twitter:image" content="{{ request.scheme }}://{{ request.get_host }}{{ doc.preview_image.url }}">{% else %}<meta name="twitter:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'core/img/dos-m.jpg' %}">{% endif %}{% endblock %}
+{% block og_type %}article{% endblock %}
+{% block schema_org %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "{{ doc.title|escapejs }}",
+  {% if doc.pub_date %}"datePublished": "{{ doc.pub_date|date:'Y-m-d' }}",{% elif doc.year %}"datePublished": "{{ doc.year }}-01-01",{% endif %}
+  "description": "{{ doc.description|striptags|escapejs|truncatechars:300 }}",
+  {% if doc.source %}"publisher": { "@type": "Organization", "name": "{{ doc.source|escapejs }}" },{% endif %}
+  {% if doc.preview_image %}"image": "{{ request.scheme }}://{{ request.get_host }}{{ doc.preview_image.url }}",{% endif %}
+  "about": {
+    "@type": "MusicGroup",
+    "name": "Дос-Мұқасан",
+    "url": "{{ request.scheme }}://{{ request.get_host }}"
+  },
+  "url": "{{ request.build_absolute_uri }}"
+}
+</script>
+{% endblock %}
+
+{% block extra_head %}
+<style>
+.doc-hero {
+  position: relative; padding: 7rem 0 3.2rem;
+  text-align: center; overflow: hidden;
+}
+.doc-hero::before {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 50% 0%, rgba(226,215,151,0.1) 0%, transparent 60%), var(--bg);
+}
+.doc-hero::after {
+  content: ''; position: absolute; bottom: 0; left: 10%; right: 10%; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent); opacity: 0.3;
+}
+.doc-hero .container { position: relative; z-index: 1; }
+.doc-hero__badge {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  font-size: 0.68rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--gold); background: rgba(226,215,151,0.1);
+  border: 1px solid var(--gold-dark);
+  padding: 0.35rem 1rem; border-radius: calc(100 * var(--u)); margin-bottom: 1.2rem;
+}
+.doc-hero__title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(1.8rem, 4vw, 3rem);
+  color: var(--text); line-height: 1.2;
+  max-width: calc(820 * var(--u)); margin: 0 auto;
+}
+.doc-hero__title::after {
+  content: '';
+  display: block;
+  width: calc(84 * var(--u));
+  height: 1px;
+  margin: 1.4rem auto 0;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  opacity: 0.75;
+}
+
+.doc-hero__author { margin-top: 1.2rem; color: var(--text-muted); font-size: .9rem; }
+
+.breadcrumb {
+  display: flex; align-items: center; gap: 0.6rem;
+  font-size: 0.8rem; color: var(--text-muted);
+  margin-bottom: 2rem; flex-wrap: wrap;
+}
+.breadcrumb a { color: var(--text-muted); text-decoration: none; transition: color 0.2s; }
+.breadcrumb a:hover { color: var(--gold); }
+.breadcrumb__sep { color: var(--text-dim); }
+
+.doc-layout {
+  display: grid; grid-template-columns: 1fr calc(260 * var(--u));
+  gap: 3.6rem; align-items: start;
+}
+
+@media(max-width: 900px) {
+  .doc-layout {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+
+  .doc-layout > aside {
+    order: -1;
+  }
+  .doc-sidebar-block {
+    padding: 0.9rem 1rem;
+  }
+
+  .doc-sidebar-block .doc-meta-row {
+    display: grid;
+    grid-template-columns: calc(70 * var(--u)) 1fr;
+  }
+}
+
+@media(max-width: 640px) {
+  .doc-hero { padding: 5rem 0 2rem; }
+  .doc-hero__title { font-size: clamp(1.4rem, 5vw, 2rem); }
+  .doc-gallery__grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.6rem;
+  }
+  .doc-content__para,
+  .doc-content__justify,
+  .doc-content__paragraph { font-size: 0.92rem; line-height: 1.8; }
+}
+
+{% include "core/partials/article_body_styles.html" %}
+
+.doc-sidebar-block {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid var(--border-light);
+  border-radius: calc(14 * var(--u)); padding: 1.05rem 1.15rem;
+  margin-bottom: 1.2rem;
+}
+.doc-sidebar-title {
+  font-size: 0.58rem; font-weight: 700;
+  letter-spacing: 0.22em; text-transform: uppercase;
+  color: var(--gold); margin-bottom: 0.75rem;
+}
+.doc-meta-row {
+  display: flex; gap: 0.65rem;
+  font-size: 0.78rem; padding: 0.38rem 0;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+.doc-meta-row:last-child { border-bottom: none; }
+.doc-meta-label { color: var(--text-dim); min-width: calc(62 * var(--u)); flex-shrink: 0; }
+.doc-meta-value { color: var(--text); }
+
+.doc-layout > aside {
+  transform: none;
+}
+
+.doc-download-btn {
+  display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+  width: 100%; padding: 0.85rem 1.2rem;
+  background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+  color: #000; font-weight: 700; font-size: 0.82rem;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  border-radius: calc(100 * var(--u)); text-decoration: none;
+  transition: all 0.3s; margin-bottom: 0.7rem;
+  box-shadow: 0 calc(4 * var(--u)) calc(20 * var(--u)) rgba(226,215,151,0.3);
+}
+.doc-download-btn:hover {
+  background: linear-gradient(135deg, var(--gold-light), var(--gold));
+  transform: translateY(-2px); color: #000;
+}
+
+.related-section { margin-top: 4rem; }
+.related-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(calc(220 * var(--u)), 1fr));
+  gap: 1rem; margin-top: 1.5rem;
+}
+.related-card {
+  display: block; background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: calc(12 * var(--u)); padding: 1rem;
+  text-decoration: none; color: inherit; transition: all 0.3s;
+}
+.related-card:hover {
+  border-color: rgba(226,215,151,0.3);
+  background: rgba(226,215,151,0.05);
+  transform: translateY(-3px);
+}
+.related-card__type {
+  font-size: 0.6rem; font-weight: 700; letter-spacing: 0.15em;
+  text-transform: uppercase; color: var(--gold); margin-bottom: 0.5rem;
+}
+.related-card__title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 0.95rem; color: var(--text);
+  line-height: 1.3; margin-bottom: 0.3rem;
+}
+.related-card__source { font-size: 0.72rem; color: var(--text-dim); }
+
+#docLb {
+  display: none; position: fixed; inset: 0; z-index: 99999;
+  background: rgba(0,0,0,0.96);
+  flex-direction: column; align-items: center; justify-content: center;
+  gap: 1rem; padding: 2rem;
+}
+#docLb.open { display: flex; }
+#docLbImg {
+  max-height: 85vh; max-width: 90vw;
+  border-radius: calc(10 * var(--u)); object-fit: contain;
+  box-shadow: 0 calc(30 * var(--u)) calc(80 * var(--u)) rgba(0,0,0,0.8);
+}
+#docLbCaption {
+  color: rgba(255,255,255,0.55); font-size: 0.85rem;
+  text-align: center; max-width: calc(600 * var(--u));
+}
+#docLbClose {
+  position: absolute; top: 1.5rem; right: 2rem;
+  background: none; border: none; color: rgba(255,255,255,0.35);
+  font-size: 2rem; cursor: pointer; transition: color 0.2s; line-height: 1;
+}
+#docLbClose:hover { color: var(--gold); }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<section class="doc-hero">
+  <div class="container">
+    <div class="doc-hero__badge">
+      {% if doc.doc_type == 'newspaper' %}📰
+      {% elif doc.doc_type == 'certificate' %}🏅
+      {% else %}📄{% endif %}
+      {{ doc.get_doc_type_display }}
+    </div>
+    <h1 class="doc-hero__title">{{ doc.display_title }}</h1>
+    {% if doc.display_author %}<p class="doc-hero__author">{{ doc.display_author }}</p>{% endif %}
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+
+    <div class="breadcrumb">
+      <a href="{% url 'core:archive' %}">{% trans "Публикации" %}</a>
+      {% if doc.year %}
+      <span class="breadcrumb__sep">›</span>
+      <a href="{% url 'core:archive' %}?selected_year={{ doc.year }}">{{ doc.year }}</a>
+      {% endif %}
+      <span class="breadcrumb__sep">›</span>
+      <span style="color:var(--text)">{{ doc.title|truncatewords:6 }}</span>
+    </div>
+
+    <div class="doc-layout">
+
+      <div>
+
+        {% include "core/partials/article_body.html" %}
+      </div>
+
+      <aside>
+
+        <div class="doc-sidebar-block">
+          <div class="doc-sidebar-title">{% trans "О материале" %}</div>
+          <div class="doc-meta-row">
+            <span class="doc-meta-label">{% trans "Тип" %}</span>
+            <span class="doc-meta-value">{{ doc.get_doc_type_display }}</span>
+          </div>
+          {% if doc.pub_date %}
+          <div class="doc-meta-row">
+            <span class="doc-meta-label">{% trans "Дата" %}</span>
+            <span class="doc-meta-value">{{ doc.pub_date|date:"d.m.Y" }}</span>
+          </div>
+          {% elif doc.year %}
+          <div class="doc-meta-row">
+            <span class="doc-meta-label">{% trans "Год" %}</span>
+            <span class="doc-meta-value">{{ doc.year }}</span>
+          </div>
+          {% endif %}
+          {% if doc.source %}
+          <div class="doc-meta-row">
+            <span class="doc-meta-label">{% trans "Источник" %}</span>
+            <span class="doc-meta-value">{{ doc.source }}</span>
+          </div>
+          {% endif %}
+        </div>
+
+        {% if doc.file %}
+        <div class="doc-sidebar-block">
+          <div class="doc-sidebar-title">{% trans "Файл" %}</div>
+          <a href="{{ doc.file.url }}" class="doc-download-btn" target="_blank" rel="noopener">
+            {% trans "⬇ Открыть / скачать" %}
+          </a>
+        </div>
+        {% endif %}
+
+      </aside>
+    </div>
+
+    {% if related %}
+    <div class="related-section">
+      <span class="tag">{% trans "Того же года" %}</span>
+      <h2 class="section-title" style="margin-top:0.5rem;margin-bottom:0">
+        {% blocktrans with year=doc.year %}Другие материалы {{ year }} года{% endblocktrans %}
+      </h2>
+      <div class="related-grid">
+        {% for item in related %}
+        <a href="{% url 'core:archive_detail' item.pk %}" class="related-card">
+          <div class="related-card__title">{{ item.display_title }}</div>
+          <div class="related-card__source">{% if item.display_author %}{{ item.display_author }}{% else %}{% trans "Автор не указан" %}{% endif %}</div>
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+  </div>
+</section>
+
+<div id="docLb" onclick="closeLb()">
+  <button id="docLbClose" onclick="closeLb()">✕</button>
+  <img id="docLbImg" src="" alt="">
+  <p id="docLbCaption"></p>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.querySelector('.doc-layout').addEventListener('click', function(e) {
+  const imageLink = e.target.closest('a:has(img)');
+  if (!imageLink || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+  e.preventDefault();
+  openLb(e, imageLink.href, imageLink.querySelector('img').alt);
+});
+function openLb(e, src, caption) {
+  e.stopPropagation();
+  document.getElementById('docLbImg').src = src;
+  document.getElementById('docLbCaption').textContent = caption || '';
+  document.getElementById('docLb').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeLb() {
+  document.getElementById('docLb').classList.remove('open');
+  document.body.style.overflow = '';
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLb(); });
+</script>
+{% endblock %}

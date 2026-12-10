@@ -1,0 +1,7 @@
+{% extends "account/_base.html" %}
+{% load i18n %}
+
+{% block content %}
+  <h1>{% block title %}{% trans "Вход временно закрыт" %}{% endblock %}</h1>
+  <p>{% trans "С вашего адреса было слишком много неудачных попыток входа. Попробуйте снова через час." %}</p>
+{% endblock %}

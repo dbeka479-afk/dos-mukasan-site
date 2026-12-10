@@ -1,0 +1,270 @@
+{% extends 'core/base.html' %}
+{% load i18n static %}
+{% block title %}{% blocktrans %}Участники | Дос-Мукасан{% endblocktrans %}{% endblock %}
+{% block meta_description %}{% blocktrans %}Участники ансамбля «Дос-Мұқасан» — биографии, фотографии, годы участия и роли каждого члена легендарного казахского коллектива.{% endblocktrans %}{% endblock %}
+{% block og_description %}{% blocktrans %}Биографии и фотографии участников ансамбля «Дос-Мұқасан» — основателей и всех членов легендарного казахского коллектива с 1967 года.{% endblocktrans %}{% endblock %}
+
+{% block extra_head %}
+<style>
+.members-hero {
+  position: relative; padding: 8rem 0 4.5rem;
+  text-align: center; overflow: hidden;
+}
+.members-hero::before {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 50% 0%, rgba(226,215,151,0.1) 0%, transparent 60%), var(--bg);
+}
+.members-hero::after {
+  content: ''; position: absolute; bottom: 0; left: 10%; right: 10%; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent); opacity: 0.3;
+}
+.members-hero .container { position: relative; z-index: 1; }
+.members-hero__title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(2.5rem, 5vw, 4.5rem);
+  color: var(--text); margin: 0.5rem 0 1rem; line-height: 1.1;
+}
+.members-hero__title em { color: var(--gold); font-style: italic; }
+.members-hero__divider {
+  width: calc(90 * var(--u)); height: 2px; margin: 1.6rem auto 0;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  position: relative;
+}
+.members-hero__divider::before {
+  content: '◈'; position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--bg); color: var(--gold);
+  font-size: 0.85rem; padding: 0 0.7rem;
+}
+
+.members-big-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(calc(300 * var(--u)), 1fr));
+  gap: 1.5rem;
+}
+
+.member-big-card {
+  display: block;
+  text-decoration: none; color: inherit;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: calc(20 * var(--u));
+  overflow: hidden;
+  transition: all 0.35s ease;
+  position: relative;
+}
+.member-big-card:hover {
+  border-color: rgba(226,215,151,0.4);
+  transform: translateY(calc(-6 * var(--u)));
+  box-shadow: 0 calc(20 * var(--u)) calc(50 * var(--u)) rgba(0,0,0,0.5), 0 0 calc(30 * var(--u)) rgba(226,215,151,0.1);
+}
+
+.member-big-card__photo {
+  position: relative;
+  aspect-ratio: 3/4;
+  overflow: hidden;
+  background: var(--bg-3);
+}
+.member-big-card__photo img {
+  width: 100%; height: 100%;
+  object-fit: cover; object-position: top;
+  transition: transform 0.5s ease;
+  display: block;
+}
+.member-big-card:hover .member-big-card__photo img {
+  transform: scale(1.05);
+}
+
+.member-big-card__photo::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(to top,
+    rgba(0,0,0,0.9) 0%,
+    rgba(0,0,0,0.4) 40%,
+    transparent 70%
+  );
+}
+
+.member-big-card__badges {
+  position: absolute; top: 1rem; left: 1rem;
+  display: flex; flex-direction: column; gap: 0.4rem;
+  z-index: 2;
+}
+.member-big-card__badge {
+  font-size: 0.6rem; font-weight: 700;
+  letter-spacing: 0.15em; text-transform: uppercase;
+  padding: 0.25rem 0.7rem; border-radius: calc(100 * var(--u));
+  backdrop-filter: blur(calc(8 * var(--u)));
+}
+.member-big-card__badge--gold {
+  background: rgba(226,215,151,0.25);
+  border: 1px solid var(--gold);
+  color: var(--gold);
+}
+.member-big-card__badge--founder {
+  background: rgba(226,215,151,0.18);
+  border: 1px solid var(--gold);
+  color: var(--gold);
+}
+
+.member-big-card--founder {
+  border-color: rgba(226,215,151,0.35);
+  box-shadow: 0 0 0 1px rgba(226,215,151,0.1), inset 0 0 calc(40 * var(--u)) rgba(226,215,151,0.03);
+}
+.member-big-card--founder:hover {
+  border-color: rgba(226,215,151,0.7);
+  box-shadow: 0 calc(20 * var(--u)) calc(50 * var(--u)) rgba(0,0,0,0.5), 0 0 calc(40 * var(--u)) rgba(226,215,151,0.18);
+}
+.member-big-card--founder .member-big-card__name {
+  color: #f0e8b8;
+}
+
+.member-big-card__overlay {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  padding: 1rem 0.5rem 0.2rem;
+  z-index: 2;
+}
+.member-big-card__name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.5rem; font-weight: 700;
+  color: #fff; line-height: 0.95;
+  margin-bottom: 0.1rem;
+}
+.member-big-card__role {
+  font-size: 0.70rem; font-weight: 600;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--gold); margin-bottom: 0.5rem;
+}
+.member-big-card__link {
+  font-size: 0.75rem; font-weight: 600;
+  color: var(--gold); letter-spacing: 0.08em;
+  opacity: 0;
+  transform: translateY(calc(4 * var(--u)));
+  transition: all 0.3s;
+}
+.member-big-card:hover .member-big-card__link {
+  opacity: 1; transform: translateY(0);
+}
+
+@media (max-width: 900px) {
+  .members-big-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.9rem;
+  }
+  .members-hero { padding: 6rem 0 3rem; }
+}
+
+@media (max-width: 768px) {
+  .member-big-card__name {
+    font-size: 1.1rem;
+    margin-bottom: 0.2rem;
+  }
+  .member-big-card__role {
+    font-size: 0.62rem;
+    margin-bottom: 0.3rem;
+  }
+  .member-big-card__badge {
+    font-size: 0.48rem;
+    padding: 0.18rem 0.45rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .members-big-grid {
+    grid-template-columns: 1fr;
+    gap: 0.8rem;
+  }
+  .member-big-card__photo { aspect-ratio: 4/3; }
+  .member-big-card__name { font-size: 1.3rem; }
+  .member-big-card__role { font-size: 0.7rem; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<section class="members-hero">
+  <div class="container">
+    <span class="tag">{% trans "Состав ансамбля" %}</span>
+    <h1 class="members-hero__title">
+      {% blocktrans %}Первый «звёздный» состав<br><em>ансамбля</em>{% endblocktrans %}
+    </h1>
+    <div class="members-hero__divider"></div>
+  </div>
+</section>
+
+{% if all_members %}
+<section class="section reveal">
+  <div class="container">
+    <div class="members-big-grid">
+      {% for m in all_members %}
+      <a href="{% url 'core:member_detail' m.pk %}" class="member-big-card{% if m.is_founding %} member-big-card--founder{% endif %}">
+        <div class="member-big-card__photo">
+          {% if m.photo %}
+            <img src="{{ m.photo.url }}" alt="{{ m.name }}" loading="lazy">
+          {% else %}
+            <img src="{% static 'core/img/anonymous-avatar.jpg' %}" alt="{{ m.name }}" loading="lazy">
+          {% endif %}
+        </div>
+          <div class="member-big-card__badges">
+            {% if m.is_featured %}
+            <span class="member-big-card__badge member-big-card__badge--gold">★ {% trans "Ключевая фигура" %}</span>
+            {% endif %}
+            {% if m.is_founding %}
+            <span class="member-big-card__badge member-big-card__badge--founder">{% trans "Основатель" %}</span>
+            {% endif %}
+          </div>
+          <div class="member-big-card__overlay">
+            <div class="member-big-card__name">{{ m.name }}</div>
+            <div class="member-big-card__role">{{ m.role }}</div>
+            <div class="member-big-card__link">{% trans "Читать биографию →" %}</div>
+          </div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% else %}
+<section class="section">
+  <div class="container" style="text-align:center;padding:5rem 2rem">
+    <div style="font-size:4rem;opacity:0.15;margin-bottom:1.5rem">◈</div>
+    <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.8rem;color:var(--text);margin-bottom:1rem">
+      {% trans "Участники добавляются" %}
+    </h3>
+    <p style="color:var(--text-muted);margin-bottom:2rem">
+      {% trans "Добавьте участников через панель управления" %}
+    </p>
+    {% if request.user.is_staff %}
+    <a href="{% url 'admin:core_ensemblemember_add' %}" class="btn btn--gold" target="_blank" rel="noopener">{% trans "Добавить участника →" %}</a>
+    {% endif %}
+  </div>
+</section>
+{% endif %}
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.querySelectorAll('.member-big-card__photo img').forEach(function(img) {
+  function smartPosition() {
+    var w = img.naturalWidth, h = img.naturalHeight;
+    if (!w || !h) return;
+    var ratio = w / h;
+    var container = img.closest('.member-big-card__photo');
+    var cardRatio = container.offsetWidth / container.offsetHeight;
+    if (ratio >= 1) {
+
+      img.style.objectPosition = 'center 20%';
+    } else if (ratio < cardRatio) {
+
+      img.style.objectPosition = 'center 10%';
+    } else {
+
+      img.style.objectPosition = 'center 25%';
+    }
+  }
+  if (img.complete && img.naturalWidth) smartPosition();
+  else img.addEventListener('load', smartPosition);
+});
+</script>
+{% endblock %}

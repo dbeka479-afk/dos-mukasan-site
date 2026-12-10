@@ -1,0 +1,303 @@
+{% extends 'core/base.html' %}
+{% load i18n static %}
+{% block title %}{% trans "Контакты | Дос-Мукасан" %}{% endblock %}
+{% block meta_description %}{% trans "Свяжитесь с командой архива «Дос-Мұқасан». Адрес, телефон, email и форма обратной связи." %}{% endblock %}
+{% block og_type %}website{% endblock %}
+{% block og_title %}{% trans "Контакты — Дос-Мукасан" %}{% endblock %}
+
+{% block extra_head %}
+<style>
+
+.contact-hero {
+  position: relative;
+  padding: 9rem 0 4rem;
+  text-align: center;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(226,215,151,0.09) 0%, transparent 60%),
+    var(--bg);
+}
+.contact-hero::after {
+  content: '';
+  position: absolute; bottom: 0; left: 10%; right: 10%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  opacity: 0.28;
+}
+.contact-hero__tag { margin-bottom: 1rem; }
+.contact-hero__title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(2.8rem, 6vw, 5rem);
+  color: var(--gold);
+  margin: 0 0 1rem;
+  text-shadow: 0 0 calc(40 * var(--u)) rgba(226,215,151,0.2);
+}
+.contact-hero__lead {
+  color: var(--text-muted);
+  max-width: calc(480 * var(--u));
+  margin: 0 auto;
+  line-height: 1.8;
+}
+
+.contact-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.3fr;
+  gap: 3rem;
+  align-items: start;
+}
+@media (max-width: 860px) {
+  .contact-grid { grid-template-columns: 1fr; }
+}
+
+.contact-info { display: flex; flex-direction: column; gap: 1.2rem; }
+
+.contact-card {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: calc(16 * var(--u));
+  padding: 1.6rem 1.8rem;
+  display: flex;
+  gap: 1.2rem;
+  align-items: flex-start;
+  transition: border-color 0.25s;
+}
+.contact-card:hover { border-color: rgba(226,215,151,0.25); }
+
+.contact-card__icon {
+  width: calc(46 * var(--u)); height: calc(46 * var(--u)); flex-shrink: 0;
+  border-radius: calc(12 * var(--u));
+  background: rgba(226,215,151,0.08);
+  border: 1px solid rgba(226,215,151,0.18);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.2rem;
+  color: var(--gold);
+}
+.contact-card__body { flex: 1; min-width: 0; }
+.contact-card__label {
+  font-size: 0.62rem; font-weight: 800;
+  letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--gold); margin-bottom: 0.35rem;
+}
+.contact-card__value {
+  color: var(--text); line-height: 1.6; font-size: 0.9rem;
+}
+.contact-card__value a {
+  color: var(--text-muted); text-decoration: none;
+  transition: color 0.2s;
+}
+.contact-card__value a:hover { color: var(--gold); }
+
+.contact-map-wrap {
+  margin-top: 1.2rem;
+  border-radius: calc(16 * var(--u));
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.07);
+  aspect-ratio: 16/9;
+  background: rgba(255,255,255,0.02);
+  position: relative;
+}
+.contact-map-wrap iframe {
+  width: 100%; height: 100%;
+  border: none; display: block;
+}
+.contact-map-placeholder {
+  width: 100%; height: 100%;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 0.6rem;
+  color: var(--text-dim);
+  font-size: 0.85rem;
+}
+.contact-map-placeholder span { font-size: 2rem; opacity: 0.3; }
+
+.contact-form-wrap {
+  background: rgba(255,255,255,0.025);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: calc(20 * var(--u));
+  padding: 2.4rem;
+}
+.contact-form-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.8rem; color: var(--text);
+  margin: 0 0 0.4rem;
+}
+.contact-form-sub {
+  color: var(--text-dim); font-size: 0.82rem; margin-bottom: 2rem;
+}
+.cf-field { display: flex; flex-direction: column; gap: 0.45rem; margin-bottom: 1.2rem; }
+.cf-field label {
+  font-size: 0.64rem; font-weight: 800;
+  letter-spacing: 0.18em; text-transform: uppercase;
+  color: rgba(226,215,151,0.7);
+}
+.cf-field input,
+.cf-field textarea {
+  background: rgba(0,0,0,0.25);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: calc(12 * var(--u));
+  color: var(--text);
+  font-family: var(--font-body); font-size: 0.88rem;
+  padding: 0.85rem 1.1rem;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  width: 100%;
+  box-sizing: border-box;
+}
+.cf-field input::placeholder,
+.cf-field textarea::placeholder { color: rgba(255,255,255,0.28); }
+.cf-field input:focus,
+.cf-field textarea:focus {
+  border-color: rgba(226,215,151,0.45);
+  box-shadow: 0 0 0 2px rgba(226,215,151,0.08);
+}
+.cf-field textarea { min-height: calc(140 * var(--u)); resize: vertical; }
+.cf-field [aria-invalid="true"] { border-color: #FFB4A0; }
+.cf-error { margin: 0; font-size: 0.8rem; line-height: 1.5; color: #FFC9B8; }
+.cf-trap { position: absolute; left: calc(-9999 * var(--u)); width: 1px; height: 1px; overflow: hidden; }
+.cf-submit {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  padding: 0.9rem 2.2rem;
+  background: linear-gradient(135deg, #c9a227, #a87d18);
+  border: none; border-radius: calc(12 * var(--u));
+  color: #0d0c0a; font-family: var(--font-body);
+  font-size: 0.8rem; font-weight: 700; letter-spacing: 0.1em;
+  text-transform: uppercase; cursor: pointer;
+  transition: opacity 0.2s, transform 0.15s;
+}
+.cf-submit:hover { opacity: 0.9; transform: translateY(-1px); }
+.cf-submit:active { transform: translateY(0); }
+
+.contact-success {
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; padding: 3rem 1rem; text-align: center; gap: 1rem;
+}
+.contact-success__icon { font-size: 3rem; }
+.contact-success h3 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.8rem; color: var(--gold);
+}
+.contact-success p { color: var(--text-muted); max-width: calc(320 * var(--u)); line-height: 1.7; }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<section class="contact-hero">
+  <div class="container">
+    <div class="contact-hero__tag"><span class="tag">{% trans "Связаться с нами" %}</span></div>
+    <h1 class="contact-hero__title">{% trans "Контакты" %}</h1>
+    <p class="contact-hero__lead">{% trans "Если у вас есть вопросы, архивные материалы или предложения о сотрудничестве — мы рады вашему сообщению." %}</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="contact-grid">
+
+      <div class="contact-info">
+
+        <div class="contact-card">
+          <div class="contact-card__icon">📍</div>
+          <div class="contact-card__body">
+            <div class="contact-card__label">{% trans "Адрес" %}</div>
+            <div class="contact-card__value">
+              {% trans "Казахстан, Алматы, 050000" %}<br>
+              {% trans "ул. Сатпаева, 22, офис 301" %}
+            </div>
+          </div>
+        </div>
+
+        <div class="contact-card">
+          <div class="contact-card__icon">📞</div>
+          <div class="contact-card__body">
+            <div class="contact-card__label">{% trans "Телефон" %}</div>
+            <div class="contact-card__value">
+              <a href="tel:+77272123456">+7 (727) 212-34-56</a><br>
+              <a href="tel:+77017654321">+7 (701) 765-43-21</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="contact-card">
+          <div class="contact-card__icon">✉️</div>
+          <div class="contact-card__body">
+            <div class="contact-card__label">{% trans "Электронная почта" %}</div>
+            <div class="contact-card__value">
+              <a href="mailto:info@dos-mukasan.kz">info@dos-mukasan.kz</a><br>
+              <a href="mailto:archive@dos-mukasan.kz">archive@dos-mukasan.kz</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="contact-card">
+          <div class="contact-card__icon">🕐</div>
+          <div class="contact-card__body">
+            <div class="contact-card__label">{% trans "Время работы" %}</div>
+            <div class="contact-card__value">
+              {% trans "Пн — Пт: 10:00 — 18:00" %}<br>
+              {% trans "Сб — Вс: выходные дни" %}
+            </div>
+          </div>
+        </div>
+
+        <div class="contact-map-wrap">
+          <iframe
+            src="https://www.openstreetmap.org/export/embed.html?bbox=76.8,43.22,76.97,43.30&amp;layer=mapnik&amp;marker=43.259,76.935"
+            loading="lazy"
+            title="{% trans 'Карта расположения' %}"
+            allowfullscreen>
+          </iframe>
+        </div>
+
+      </div>
+
+      <div class="contact-form-wrap">
+        {% if success %}
+        <div class="contact-success">
+          <div class="contact-success__icon">✅</div>
+          <h3>{% trans "Сообщение отправлено!" %}</h3>
+          <p>{% trans "Спасибо, мы свяжемся с вами в ближайшее время." %}</p>
+          <a href="{% url 'core:contact' %}" class="btn btn--outline">{% trans "Написать ещё" %}</a>
+        </div>
+        {% else %}
+        <h2 class="contact-form-title">{% trans "Написать нам" %}</h2>
+        <p class="contact-form-sub">{% trans "Все поля обязательны для заполнения." %}</p>
+        <form method="post" action="{% url 'core:contact' %}">
+          {% csrf_token %}
+          <div class="cf-field">
+            <label for="cf-name">{% trans "Ваше имя" %}</label>
+            <input id="cf-name" type="text" name="name" value="{{ form.name.value|default:'' }}" maxlength="200" placeholder="{% trans 'Иван Иванов' %}" required{% if form.name.errors %} aria-invalid="true" aria-describedby="cf-name-error"{% endif %}>
+            {% if form.name.errors %}<p class="cf-error" id="cf-name-error">{{ form.name.errors|join:" " }}</p>{% endif %}
+          </div>
+          <div class="cf-field">
+            <label for="cf-email">{% trans "Электронная почта" %}</label>
+            <input id="cf-email" type="email" name="email" value="{{ form.email.value|default:'' }}" maxlength="254" placeholder="example@mail.com" required{% if form.email.errors %} aria-invalid="true" aria-describedby="cf-email-error"{% endif %}>
+            {% if form.email.errors %}<p class="cf-error" id="cf-email-error">{{ form.email.errors|join:" " }}</p>{% endif %}
+          </div>
+          <div class="cf-field">
+            <label for="cf-subject">{% trans "Тема" %}</label>
+            <input id="cf-subject" type="text" name="subject" value="{{ form.subject.value|default:'' }}" maxlength="300" placeholder="{% trans 'Предложение о сотрудничестве' %}"{% if form.subject.errors %} aria-invalid="true" aria-describedby="cf-subject-error"{% endif %}>
+            {% if form.subject.errors %}<p class="cf-error" id="cf-subject-error">{{ form.subject.errors|join:" " }}</p>{% endif %}
+          </div>
+          <div class="cf-field">
+            <label for="cf-message">{% trans "Сообщение" %}</label>
+            <textarea id="cf-message" name="message" maxlength="5000" placeholder="{% trans 'Напишите ваш вопрос или предложение...' %}" required{% if form.message.errors %} aria-invalid="true" aria-describedby="cf-message-error"{% endif %}>{{ form.message.value|default:'' }}</textarea>
+            {% if form.message.errors %}<p class="cf-error" id="cf-message-error">{{ form.message.errors|join:" " }}</p>{% endif %}
+          </div>
+          <div class="cf-trap" aria-hidden="true">
+            <label for="cf-website">Website</label>
+            <input id="cf-website" type="text" name="website" tabindex="-1" autocomplete="off">
+          </div>
+          <button type="submit" class="cf-submit">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            {% trans "Отправить сообщение" %}
+          </button>
+        </form>
+        {% endif %}
+      </div>
+
+    </div>
+  </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,6 @@
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch
+demucs
+faster-whisper
+nvidia-cublas-cu12
+nvidia-cudnn-cu12==9.*

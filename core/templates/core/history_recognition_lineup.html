@@ -1,0 +1,44 @@
+{% extends 'core/base.html' %}
+{% load i18n static history_sources %}
+{% block title %}{{ page_title }}{% endblock %}
+{% block meta_description %}{% blocktrans %}Состав ансамбля «Дос-Мукасан»: как в конце 70-х волна ВИА захлестнула КазПТИ и в ансамбле появился художественный совет и отборочные конкурсы.{% endblocktrans %}{% endblock %}
+{% block og_description %}{% blocktrans %}Состав ансамбля «Дос-Мукасан»: художественный совет и отборочные конкурсы конца 70-х.{% endblocktrans %}{% endblock %}
+
+{% block content %}
+
+<section class="hist-hero">
+  <div class="container">
+    <div class="hist-breadcrumb">
+      <a href="{% url 'core:home' %}">{% trans "Главная" %}</a>
+      <span class="hist-breadcrumb__sep">›</span>
+      <a href="{% url 'core:history_idols' %}">{% trans "Страницы истории" %}</a>
+      <span class="hist-breadcrumb__sep">›</span>
+      <a href="{% url 'core:history_recognition' %}">{% trans "Признание" %}</a>
+      <span class="hist-breadcrumb__sep">›</span>
+      <span style="color:var(--text)">{% trans "Состав ансамбля" %}</span>
+    </div>
+    <h1 class="hist-hero__title">{% trans "Состав ансамбля" %}</h1>
+    {% include 'core/partials/recognition_nav.html' %}
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <article class="hist-article">
+
+      <h2>{% trans "Отборочные конкурсы" %}</h2>
+      <p class="hist-p">{% blocktrans %}К концу 70-х волна битломании захлестнула страну. По примеру Дос-Мукасана в Казахстане, в том числе и КазПТИ, как грибы после дождя, начали появляться вокально-инструментальные ансамбли. Каждый, кто мало-мальски пел и играл на гитаре, хотел организовать свой ансамбль или хотя бы войти в состав уже существующего. На всех факультетах института были созданы свои коллективы («Прометей», «Арай», «Ситал», «АЭГА»), но многие мечтали попасть именно в «Дос-Мукасан». Поэтому в ансамбле был создан художественный совет и часто проводились отборочные конкурсы.{% endblocktrans %} {% history_cite 1459 %}</p>
+
+    </article>
+
+    {% history_sources %}
+
+    <div class="hist-cta">
+      <a href="{% url 'core:history_recognition' %}" class="btn btn--outline">{% trans "← Признание" %}</a>
+      <a href="{% url 'core:archive' %}" class="btn btn--gold">{% trans "Смотреть статьи" %}</a>
+    </div>
+
+  </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,69 @@
+{% load i18n %}
+{% if doc.book %}
+<div class="doc-book">
+  {% if doc.book.cover %}
+  <a class="doc-book__cover" href="{{ doc.book.cover.url }}" target="_blank" rel="noopener">
+    <img src="{{ doc.book.cover.url }}" alt="{{ doc.book }}" loading="lazy">
+  </a>
+  {% endif %}
+  <div class="doc-book__info">
+    <span class="doc-book__label">{% trans "Отрывок из книги" %}</span>
+    <cite class="doc-book__title">{{ doc.book.title }}</cite>
+    <span class="doc-book__meta">{{ doc.book.author }}{% if doc.book.author and doc.book.year %}, {% endif %}{{ doc.book.year|default_if_none:"" }}</span>
+    {% if doc.pages %}<span class="doc-book__pages">{% trans "Страницы" %}: {{ doc.pages }}</span>{% endif %}
+  </div>
+</div>
+{% endif %}
+{% if doc.preview_image %}
+<a class="doc-main-photo" href="{{ doc.preview_image.url }}" target="_blank" rel="noopener">
+  <img src="{{ doc.preview_image.url }}" alt="{{ doc.display_title }}" loading="lazy">
+</a>
+{% endif %}
+{% if content_blocks %}
+<div class="doc-content">
+  {% for block in content_blocks %}
+    {% if block.type == 'text' %}
+      <p class="doc-content__para">{{ block.content|safe }}</p>
+    {% elif block.type == 'justify' %}
+      <p class="doc-content__justify">{{ block.content|safe }}</p>
+    {% elif block.type == 'paragraph' %}
+      <p class="doc-content__paragraph doc-content__paragraph--{{ block.mode }}" style="--first-line: {{ block.indent }}; --line-height: {{ block.line_height }};">{{ block.content|safe }}</p>
+    {% elif block.type == 'heading' %}
+      <h2 class="doc-content__heading">{{ block.content|safe }}</h2>
+    {% elif block.type == 'subheading' %}
+      <h3 class="doc-content__subheading">{{ block.content|safe }}</h3>
+    {% elif block.type == 'center' %}
+      <div class="doc-content__center">{{ block.content|safe }}</div>
+    {% elif block.type == 'divider' %}
+      <hr class="doc-content__divider">
+    {% elif block.type == 'photo' %}
+      <a class="doc-content__photo {% if block.size == 'половина' %}doc-content__photo--half{% elif block.size == 'маленький' %}doc-content__photo--small{% endif %}" href="{{ block.url }}" target="_blank" rel="noopener">
+        <img src="{{ block.url }}" alt="{{ block.caption }}" loading="lazy">
+        {% if block.caption %}<span class="doc-content__photo-caption">{{ block.caption }}</span>{% endif %}
+      </a>
+    {% elif block.type == 'media_text' %}
+      <div class="doc-content__media-text {% if block.size == 'половина' %}doc-content__media-text--half{% elif block.size == 'маленький' %}doc-content__media-text--small{% endif %}">
+        <a class="doc-content__media-text-img" href="{{ block.url }}" target="_blank" rel="noopener">
+          <img src="{{ block.url }}" alt="{{ block.caption }}" loading="lazy">
+        </a>
+        <div class="doc-content__media-text-copy">{{ block.content|safe }}</div>
+      </div>
+    {% elif block.type == 'link' %}
+      <a href="{{ block.url }}" class="doc-content__link" target="_blank" rel="noopener">{{ block.url }}</a>
+    {% endif %}
+  {% endfor %}
+</div>
+{% endif %}
+{% if remaining_photos %}
+<div class="doc-gallery">
+  <div class="doc-gallery__header"><h3 class="doc-gallery__title">{% trans "Фотографии" %}</h3></div>
+  <div class="doc-gallery__grid">
+    {% for photo in remaining_photos %}
+    <a class="doc-gallery__item" href="{{ photo.image.url }}" target="_blank" rel="noopener">
+      <img src="{{ photo.image.url }}" alt="{{ photo.caption }}" loading="lazy">
+      {% if photo.caption %}<span class="doc-gallery__caption">{{ photo.caption }}</span>{% endif %}
+    </a>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}

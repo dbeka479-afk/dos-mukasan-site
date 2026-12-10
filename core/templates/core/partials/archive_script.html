@@ -1,0 +1,81 @@
+(() => {
+  const root = document.getElementById('articles-page');
+  if (!root || root.dataset.ready) return;
+  root.dataset.ready = 'true';
+  const form = root.querySelector('#article-filters');
+  const results = root.querySelector('#arch-results-container');
+  const filterToggle = root.querySelector('#archiveFilterToggle');
+  const filterCount = root.querySelector('#archiveFilterCount');
+  let filterRequest;
+  let searchTimer;
+
+  function updateFilterCount() {
+    const count = [form.elements.period.value, form.elements.selected_year.value,
+      form.elements.type.value !== 'all', form.elements.sort.value !== 'new'].filter(Boolean).length;
+    filterCount.textContent = count ? ` · ${count}` : '';
+    return count;
+  }
+
+  function setFiltersExpanded(expanded) {
+    root.dataset.filtersCollapsed = String(!expanded);
+    filterToggle.setAttribute('aria-expanded', String(expanded));
+    filterToggle.querySelector('.arch-filter-toggle__icon').textContent = expanded ? '−' : '+';
+  }
+
+  filterToggle.hidden = false;
+  setFiltersExpanded(updateFilterCount() > 0);
+  filterToggle.addEventListener('click', () => {
+    setFiltersExpanded(filterToggle.getAttribute('aria-expanded') !== 'true');
+  });
+
+  async function filterArticles() {
+    clearTimeout(searchTimer);
+    updateFilterCount();
+    filterRequest?.abort();
+    const request = new AbortController();
+    filterRequest = request;
+    const url = new URL(form.action);
+    const params = new URLSearchParams(new FormData(form));
+    for (const [name, value] of [...params]) {
+      if (!value || (name === 'type' && value === 'all') || (name === 'sort' && value === 'new')) params.delete(name);
+    }
+    url.search = params.toString();
+    results.setAttribute('aria-busy', 'true');
+    try {
+      const response = await fetch(url, {headers: {'HX-Request': 'true'}, signal: request.signal});
+      if (!response.ok) throw new Error(response.status);
+      const html = await response.text();
+      if (!root.isConnected || request.signal.aborted) return;
+      results.innerHTML = html;
+      document.title = results.querySelector('[data-page-title]').dataset.pageTitle;
+      if (url.href !== location.href) history.pushState({href: url.href}, '', url);
+    } catch (error) {
+      if (error.name !== 'AbortError' && root.isConnected) location.assign(url);
+    } finally {
+      if (filterRequest === request) results.setAttribute('aria-busy', 'false');
+    }
+  }
+
+  form.addEventListener('submit', event => { event.preventDefault(); filterArticles(); });
+  form.addEventListener('input', event => {
+    if (event.target.name !== 'q') return;
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(filterArticles, 350);
+  });
+  form.addEventListener('change', event => {
+    if (event.target.tagName !== 'SELECT') return;
+    if (event.target.name === 'period') form.elements.selected_year.value = '';
+    if (event.target.name === 'selected_year') form.elements.period.value = '';
+    filterArticles();
+  });
+  form.querySelector('[data-reset]').addEventListener('click', event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    form.elements.q.value = '';
+    form.elements.period.value = '';
+    form.elements.selected_year.value = '';
+    form.elements.type.value = 'all';
+    form.elements.sort.value = 'new';
+    filterArticles();
+  });
+})();

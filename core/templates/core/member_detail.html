@@ -1,0 +1,538 @@
+{% extends 'core/base.html' %}
+{% load i18n static %}
+{% block title %}{{ page_title }}{% endblock %}
+{% block meta_description %}{{ member.bio_short|striptags|truncatechars:155 }}{% endblock %}
+{% block og_description %}{{ member.bio_short|striptags|truncatechars:155 }}{% endblock %}
+{% block og_image %}{% if member.photo %}<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ member.photo.url }}">{% else %}<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'core/img/dos-m.jpg' %}">{% endif %}{% endblock %}
+{% block twitter_image %}{% if member.photo %}<meta name="twitter:image" content="{{ request.scheme }}://{{ request.get_host }}{{ member.photo.url }}">{% else %}<meta name="twitter:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'core/img/dos-m.jpg' %}">{% endif %}{% endblock %}
+{% block og_type %}profile{% endblock %}
+{% block schema_org %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "name": "{{ member.name }}",
+  "jobTitle": "{{ member.role }}",
+  "description": "{{ member.bio_short|striptags|escapejs }}",
+  {% if member.photo %}"image": "{{ request.scheme }}://{{ request.get_host }}{{ member.photo.url }}",{% endif %}
+  {% if member.birth_date %}"birthDate": "{{ member.birth_date|date:'Y-m-d' }}",{% endif %}
+  {% if member.birth_place %}"birthPlace": { "@type": "Place", "name": "{{ member.birth_place }}" },{% endif %}
+  "memberOf": {
+    "@type": "MusicGroup",
+    "name": "Дос-Мұқасан",
+    "url": "{{ request.scheme }}://{{ request.get_host }}"
+  }
+}
+</script>
+{% endblock %}
+
+{% block extra_head %}
+<style>
+
+.member-hero {
+  position: relative; min-height: 70vh;
+  display: flex; align-items: flex-end;
+  overflow: hidden;
+}
+.member-hero__bg {
+  position: absolute; inset: 0; z-index: 0;
+}
+.member-hero__bg img {
+  width: 100%; height: 100%;
+  object-fit: cover; object-position: center center;
+  filter: brightness(0.5) saturate(0.7);
+  display: block;
+}
+.member-hero__dim {
+  position: absolute; inset: 0;
+  background: linear-gradient(to top,
+    rgba(0,0,0,0.98) 0%,
+    rgba(0,0,0,0.6) 40%,
+    rgba(0,0,0,0.2) 70%,
+    transparent 100%
+  );
+  z-index: 1;
+}
+.member-hero__content {
+  position: relative; z-index: 2;
+  width: 100%; padding: 0 0 0.5rem;
+}
+.member-hero__content .container {
+  padding-left: 0rem;
+}
+.member-hero__back {
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  font-size: 0.78rem; color: rgba(255,255,255,0.45);
+  text-decoration: none; margin-bottom: 2rem;
+  transition: color 0.2s;
+}
+.member-hero__back:hover { color: var(--gold); }
+.member-hero__badges {
+  display: flex; flex-wrap: wrap; gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+.member-hero__badge {
+  font-size: 0.62rem; font-weight: 700;
+  letter-spacing: 0.15em; text-transform: uppercase;
+  padding: 0.3rem 0.8rem; border-radius: calc(100 * var(--u));
+}
+.member-hero__badge--gold {
+  background: rgba(226,215,151,0.2);
+  border: 1px solid var(--gold);
+  color: var(--gold);
+}
+.member-hero__badge--white {
+  background: rgba(255,255,255,0.1);
+  border: 1px solid rgba(255,255,255,0.25);
+  color: rgba(255,255,255,0.75);
+}
+.member-hero__name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(2.5rem, 6vw, 5.5rem);
+  font-weight: 700; color: #fff; line-height: 1.05;
+  margin-bottom: 0.5rem;
+}
+.member-hero__role {
+  font-size: 0.85rem; font-weight: 600;
+  letter-spacing: 0.15em; text-transform: uppercase;
+  color: var(--gold); margin-bottom: 1rem;
+}
+.member-hero__meta {
+  display: flex; gap: 1.5rem; flex-wrap: wrap;
+  font-size: 0.82rem; color: rgba(255,255,255,0.5);
+}
+
+.member-layout {
+  max-width: calc(760 * var(--u));
+  margin: 0 auto;
+}
+
+@media(max-width: 640px) {
+  .member-hero { min-height: 52vh; }
+  .member-bio__text p,
+  .member-rich__para,
+  .member-rich__justify,
+  .member-rich__paragraph { font-size: 0.92rem; line-height: 1.8; }
+}
+
+@media(max-width: 480px) {
+  .member-hero { min-height: 46vh; }
+  .member-hero__name { font-size: clamp(1.8rem, 8vw, 2.6rem) !important; }
+  .member-gallery__grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.5rem;
+  }
+}
+
+.member-bio__section {
+  margin-bottom: 2.5rem;
+}
+.member-bio__label {
+  font-size: 0.65rem; font-weight: 700;
+  letter-spacing: 0.22em; text-transform: uppercase;
+  color: var(--gold); margin-bottom: 1rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid rgba(226,215,151,0.2);
+}
+.member-bio__text p {
+  font-size: 1rem; color: var(--text-muted);
+  line-height: 1.9; margin-bottom: 1rem;
+}
+.member-bio__text p:last-child { margin-bottom: 0; }
+.member-rich__para,
+.member-rich__justify,
+.member-rich__paragraph {
+  font-size: 1rem;
+  color: var(--text-muted);
+  line-height: 1.9;
+  margin-bottom: 1rem;
+}
+.member-rich__justify,
+.member-rich__paragraph {
+  text-align: justify;
+  hyphens: auto;
+}
+.member-rich__paragraph {
+  line-height: var(--line-height, 1.9);
+}
+.member-rich__paragraph--indent {
+  text-indent: var(--first-line, 2em);
+}
+.member-rich__paragraph--hang {
+  padding-left: var(--first-line, 2em);
+  text-indent: calc(var(--first-line, 2em) * -1);
+}
+.member-rich__heading {
+  font-family: 'Cormorant Garamond', serif;
+  color: var(--gold);
+  font-size: 1.7rem;
+  line-height: 1.15;
+  margin: 2rem 0 1rem;
+}
+.member-rich__subheading {
+  color: var(--text);
+  font-size: 1.08rem;
+  margin: 1.5rem 0 0.8rem;
+}
+.member-rich__center {
+  text-align: center;
+  color: var(--text);
+  font-style: italic;
+  margin: 1.5rem 0;
+}
+.member-rich__divider {
+  border: 0;
+  border-top: 1px solid rgba(226,215,151,0.22);
+  margin: 2.2rem 0;
+}
+.member-rich__photo {
+  margin: 2rem 0;
+  border: 1px solid var(--border-light);
+  border-radius: calc(12 * var(--u));
+  overflow: hidden;
+  cursor: pointer;
+}
+.member-rich__photo--half {
+  max-width: 50%;
+  margin: 2rem auto;
+}
+.member-rich__photo--small {
+  max-width: calc(300 * var(--u));
+  margin: 2rem auto;
+}
+.member-rich__photo img {
+  width: 100%;
+  display: block;
+}
+.member-rich__caption {
+  padding: 0.65rem 0.9rem;
+  color: var(--text-muted);
+  font-size: 0.76rem;
+  font-style: italic;
+  border-top: 1px solid var(--border-light);
+  background: rgba(255,255,255,0.02);
+}
+.member-rich__media-text {
+  display: grid;
+  grid-template-columns: minmax(calc(180 * var(--u)), 34%) 1fr;
+  gap: 1.35rem;
+  align-items: start;
+  margin: 1.8rem 0;
+}
+.member-rich__media-text--half {
+  grid-template-columns: minmax(calc(220 * var(--u)), 42%) 1fr;
+}
+.member-rich__media-text--small {
+  grid-template-columns: minmax(calc(140 * var(--u)), 26%) 1fr;
+}
+.member-rich__media-img {
+  border: 1px solid var(--border-light);
+  border-radius: calc(8 * var(--u));
+  overflow: hidden;
+  cursor: pointer;
+}
+.member-rich__media-img img {
+  width: 100%;
+  display: block;
+}
+.member-rich__media-copy {
+  color: var(--text);
+  font-weight: 700;
+  line-height: 1.75;
+  text-align: justify;
+}
+.member-rich__link {
+  display: inline-flex;
+  color: var(--gold);
+  text-decoration: none;
+  border: 1px solid rgba(226,215,151,0.25);
+  border-radius: calc(100 * var(--u));
+  padding: 0.4rem 1rem;
+  margin: 0.5rem 0;
+}
+@media(max-width: 700px) {
+  .member-rich__photo--half,
+  .member-rich__photo--small {
+    max-width: 100%;
+  }
+  .member-rich__media-text,
+  .member-rich__media-text--half,
+  .member-rich__media-text--small {
+    grid-template-columns: 1fr;
+  }
+}
+
+.member-gallery__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(calc(160 * var(--u)), 1fr));
+  gap: 0.8rem; margin-top: 1.5rem;
+}
+.member-gallery__item {
+  border-radius: calc(10 * var(--u)); overflow: hidden;
+  cursor: pointer; border: 1px solid var(--border-light);
+  transition: all 0.3s; aspect-ratio: 3/4;
+}
+.member-gallery__item:hover {
+  border-color: var(--gold);
+  box-shadow: 0 0 calc(20 * var(--u)) rgba(226,215,151,0.2);
+}
+.member-gallery__item img {
+  width: 100%; height: 100%;
+  object-fit: cover; object-position: top;
+  transition: transform 0.4s;
+  display: block;
+}
+.member-gallery__item:hover img { transform: scale(1.06); }
+.member-gallery__caption {
+  padding: 0.4rem 0.6rem;
+  font-size: 0.7rem; color: var(--text-muted);
+}
+
+.others-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;
+  margin-top: 1.5rem;
+}
+.other-card {
+  display: block; text-decoration: none; color: inherit;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid var(--border-light);
+  border-radius: calc(12 * var(--u)); overflow: hidden;
+  transition: all 0.3s;
+}
+.other-card:hover {
+  border-color: rgba(226,215,151,0.3);
+  transform: translateY(-3px);
+}
+.other-card__photo {
+  aspect-ratio: 1; overflow: hidden; background: var(--bg-3);
+  display: flex; align-items: center; justify-content: center;
+}
+.other-card__photo img {
+  width: 100%; height: 100%;
+  object-fit: cover; object-position: top;
+  transition: transform 0.4s;
+}
+.other-card:hover .other-card__photo img { transform: scale(1.08); }
+.other-card__placeholder {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 2.5rem; color: var(--gold-dark); opacity: 0.4;
+}
+.other-card__info { padding: 0.8rem; }
+.other-card__name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 0.95rem; color: var(--text); margin-bottom: 0.2rem;
+}
+.other-card__role { font-size: 0.72rem; color: var(--text-muted); }
+
+#memberLb {
+  display: none; position: fixed; inset: 0; z-index: 99999;
+  background: rgba(0,0,0,0.96);
+  flex-direction: column; align-items: center; justify-content: center;
+  gap: 1rem; padding: 2rem;
+}
+#memberLb.open { display: flex; }
+#memberLbImg {
+  max-height: 88vh; max-width: 90vw;
+  border-radius: calc(10 * var(--u)); object-fit: contain;
+}
+#memberLbCaption { color: rgba(255,255,255,0.5); font-size: 0.85rem; text-align: center; }
+#memberLbClose {
+  position: absolute; top: 1.5rem; right: 2rem;
+  background: none; border: none; color: rgba(255,255,255,0.3);
+  font-size: 2rem; cursor: pointer; transition: color 0.2s;
+}
+#memberLbClose:hover { color: var(--gold); }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<section class="member-hero">
+  <div class="member-hero__bg">
+    {% if member.photo_hero %}
+      <img src="{{ member.photo_hero.url }}" alt="{{ member.name }}">
+    {% elif member.photo %}
+      <img src="{{ member.photo.url }}" alt="{{ member.name }}">
+    {% else %}
+      <img src="{% static 'core/img/anonymous-avatar.jpg' %}" alt="{{ member.name }}">
+    {% endif %}
+    <div class="member-hero__dim"></div>
+  </div>
+  <div class="member-hero__content">
+    <div class="container">
+      <a href="{% url 'core:members' %}" class="member-hero__back">{% trans "← Все участники" %}</a>
+      <div class="member-hero__badges">
+        {% if member.is_featured %}
+        <span class="member-hero__badge member-hero__badge--gold">{% trans "★ Ключевая фигура" %}</span>
+        {% endif %}
+        {% if member.is_founding %}
+        <span class="member-hero__badge member-hero__badge--white">{% trans "Основатель ансамбля" %}</span>
+        {% endif %}
+      </div>
+      <h1 class="member-hero__name">{{ member.name }}</h1>
+      <div class="member-hero__role">{{ member.role }}</div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="member-layout">
+
+        {% if short_blocks or content_blocks or member.achievements %}
+        <div class="member-bio__section">
+          <div class="member-bio__text">
+            {% for block in short_blocks %}
+              {% if block.type == 'text' %}
+                <p class="member-rich__para">{{ block.content|safe }}</p>
+              {% elif block.type == 'justify' %}
+                <p class="member-rich__justify">{{ block.content|safe }}</p>
+              {% elif block.type == 'center' %}
+                <p class="member-rich__center">{{ block.content|safe }}</p>
+              {% elif block.type == 'heading' %}
+                <h3 class="member-rich__h3">{{ block.content|safe }}</h3>
+              {% elif block.type == 'subheading' %}
+                <h4 class="member-rich__h4">{{ block.content|safe }}</h4>
+              {% elif block.type == 'divider' %}
+                <hr class="member-rich__hr">
+              {% endif %}
+            {% endfor %}
+
+            {% for block in content_blocks %}
+
+              {% if block.type == 'text' %}
+                <p class="member-rich__para">{{ block.content|safe }}</p>
+
+              {% elif block.type == 'justify' %}
+                <p class="member-rich__justify">{{ block.content|safe }}</p>
+
+              {% elif block.type == 'paragraph' %}
+                <p class="member-rich__paragraph member-rich__paragraph--{{ block.mode }}"
+                   style="--first-line: {{ block.indent }}; --line-height: {{ block.line_height }};">
+                  {{ block.content|safe }}
+                </p>
+
+              {% elif block.type == 'heading' %}
+                <h2 class="member-rich__heading">{{ block.content|safe }}</h2>
+
+              {% elif block.type == 'subheading' %}
+                <h3 class="member-rich__subheading">{{ block.content|safe }}</h3>
+
+              {% elif block.type == 'center' %}
+                <div class="member-rich__center">{{ block.content|safe }}</div>
+
+              {% elif block.type == 'divider' %}
+                <hr class="member-rich__divider">
+
+              {% elif block.type == 'photo' %}
+                <div class="member-rich__photo {% if block.size == 'половина' %}member-rich__photo--half{% elif block.size == 'маленький' %}member-rich__photo--small{% endif %}"
+                     onclick="openMemberLb(event,'{{ block.url|escapejs }}','{{ block.caption|escapejs }}')">
+                  <img src="{{ block.url }}" alt="{{ block.caption }}" loading="lazy">
+                  {% if block.caption %}
+                  <div class="member-rich__caption">{{ block.caption }}</div>
+                  {% endif %}
+                </div>
+
+              {% elif block.type == 'media_text' %}
+                <div class="member-rich__media-text {% if block.size == 'половина' %}member-rich__media-text--half{% elif block.size == 'маленький' %}member-rich__media-text--small{% endif %}">
+                  <div class="member-rich__media-img"
+                       onclick="openMemberLb(event,'{{ block.url|escapejs }}','{{ block.caption|escapejs }}')">
+                    <img src="{{ block.url }}" alt="{{ block.caption }}" loading="lazy">
+                  </div>
+                  <div class="member-rich__media-copy">{{ block.content|safe }}</div>
+                </div>
+
+              {% elif block.type == 'link' %}
+                <a href="{{ block.url }}" class="member-rich__link" target="_blank" rel="noopener">
+                  {{ block.url }}
+                </a>
+
+              {% endif %}
+            {% endfor %}
+
+            {% for line in member.achievements.splitlines %}
+              {% if line %}
+              <p class="member-rich__para">{{ line }}</p>
+              {% endif %}
+            {% endfor %}
+          </div>
+        </div>
+        {% else %}
+        <div class="member-bio__section">
+          <p style="color:var(--text-muted)">
+            {% trans "Биография добавляется через панель управления." %}
+            {% if request.user.is_staff %}
+            <a href="{% url 'admin:core_ensemblemember_change' member.pk %}" target="_blank" rel="noopener"
+               style="color:var(--gold)">{% trans "Редактировать →" %}</a>
+            {% endif %}
+          </p>
+        </div>
+        {% endif %}
+
+        {% if photos %}
+        <div class="member-bio__section">
+          <div class="member-bio__label">{% trans "Фотографии" %} ({{ photos|length }})</div>
+          <div class="member-gallery__grid">
+            {% for p in photos %}
+            <div class="member-gallery__item"
+                 onclick="openMemberLb(event,'{{ p.image.url|escapejs }}','{{ p.caption|escapejs }}{% if p.year %} ({{ p.year }}){% endif %}')">
+              <img src="{{ p.image.url }}" alt="{{ p.caption }}" loading="lazy">
+              {% if p.caption or p.year %}
+              <div class="member-gallery__caption">
+                {{ p.caption }}{% if p.year %} · {{ p.year }}{% endif %}
+              </div>
+              {% endif %}
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+
+    </div>
+  </div>
+</section>
+
+<div id="memberLb" onclick="closeMemberLb()">
+  <button id="memberLbClose" onclick="closeMemberLb()">✕</button>
+  <img id="memberLbImg" src="" alt="">
+  <p id="memberLbCaption"></p>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+
+function openMemberLb(e, src, caption) {
+  e.stopPropagation();
+  document.getElementById('memberLbImg').src = src;
+  document.getElementById('memberLbCaption').textContent = caption || '';
+  document.getElementById('memberLb').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeMemberLb() {
+  document.getElementById('memberLb').classList.remove('open');
+  document.body.style.overflow = '';
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMemberLb(); });
+
+document.querySelectorAll('.member-gallery__item img, .other-card__photo img').forEach(function(img) {
+  function smartPos() {
+    var w = img.naturalWidth, h = img.naturalHeight;
+    if (!w || !h) return;
+    var ratio = w / h;
+    var container = img.parentElement;
+    var cRatio = container.offsetWidth / (container.offsetHeight || container.offsetWidth);
+    if (ratio >= 1.2) {
+      img.style.objectPosition = 'center 20%';
+    } else if (ratio < cRatio) {
+      img.style.objectPosition = 'center 10%';
+    } else {
+      img.style.objectPosition = 'center 22%';
+    }
+  }
+  if (img.complete && img.naturalWidth) smartPos();
+  else img.addEventListener('load', smartPos);
+});
+</script>
+{% endblock %}

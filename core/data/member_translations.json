@@ -1,0 +1,19 @@
+[
+  {"name": "МУРАТ КУСАИНОВ", "translations": {"birth_place_kk": "Георгиевка, Қордай ауданы", "birth_place_en": "Georgiyevka, Kordai District"}},
+  {"name": "САГАДИЛЬДА ХАСЕНОВ", "translations": {"name_kk": "САҒАДІЛДӘ ХАСЕНОВ", "name_en": "SAGADILDA KHASENOV", "nickname_kk": "Саға Хасенов", "nickname_en": "Saga Khasenov", "birth_place_kk": "Дерек нақтылануда", "birth_place_en": "Details to be confirmed"}},
+  {"name": "ЮРИЙ ЛИМ", "translations": {"birth_place_kk": "Балқаш, Қарағанды облысы", "birth_place_en": "Balkhash, Karaganda Region"}},
+  {"name": "ДАРИГА ТУРСЫНОВА", "translations": {
+    "name_kk": "ДАРИҒА ТҰРСЫНОВА", "name_en": "DARIGA TURSYNOVA",
+    "nickname_kk": "Дарико Тұрсынова", "nickname_en": "Dariko Tursynova",
+    "role_kk": "солист", "role_en": "soloist",
+    "birth_place_kk": "Дерек нақтылануда", "birth_place_en": "Details to be confirmed",
+    "years_in_ensemble_kk": "1967–1969", "years_in_ensemble_en": "1967–1969",
+    "bio_full_kk": "[по_ширине]Дариға (Дарико) Тұрсынова — «Дос-Мұқасан» ансамблінің алғашқы кезеңіндегі сыңғырлаған таза дауыс иесі. Оның 1970-жылдардың басында ұжымға келіп, өзіндік өнерімен жарқырауы тыңдармандар жүрегінде терең із қалдырды. Шәмші Қалдаяқовтың әйгілі «Бәрінен де сен сұлу» әні дәл оның қайталанбас орындауында Бүкілодақтық деңгейге көтеріліп, ансамбльдің алғашқы пластинкаларының көркін ашты.\n\nДарико ансамбльде ұзақ болған жоқ, кейін сахнамен байланысты емес өз өмір жолын таңдады. Соған қарамастан, мұрағат жазбаларында сақталған мөлдір дауысы «Дос-Мұқасанның» қалыптасуы мен жеңісті жолының тарихына мәңгі енді.[/по_ширине]",
+    "bio_full_en": "[по_ширине]Dariga (Dariko) Tursynova was the crystal-clear voice of Dos-Mukasan's early years. Her vivid, distinctive arrival in the group in the early 1970s left a deep impression on listeners. Her inimitable performance brought Shamshi Kaldayakov's celebrated song ‘Bärinen de sen sulu’ to audiences across the Soviet Union and made it a highlight of the ensemble's first records.\n\nDariko spent only a short time in the ensemble and later chose her own path away from the stage. Nevertheless, her clear voice, preserved in archival recordings, remains an enduring part of the story of Dos-Mukasan's formation and triumph.[/по_ширине]"
+  }},
+  {"name": "БАХЫТЖАН ДЖУМАДИЛОВ", "translations": {"nickname_kk": "Бақыт Жұмаділов", "nickname_en": "Bakhyt Dzhumadilov", "birth_place_kk": "Кеген, Алматы облысы", "birth_place_en": "Kegen, Almaty Region", "years_in_ensemble_kk": "1971–1984", "years_in_ensemble_en": "1971–1984"}},
+  {"name": "НУРТАС КУСАИНОВ", "translations": {"years_in_ensemble_kk": "1973–1982", "years_in_ensemble_en": "1973–1982"}},
+  {"name": "НИКОЛАЙ БУКТУКОВ", "translations": {"nickname_kk": "Коля Бұқтықов", "nickname_en": "Kolya Buktukov", "birth_place_kk": "Дерек нақтылануда", "birth_place_en": "Details to be confirmed", "years_in_ensemble_kk": "1968–1974", "years_in_ensemble_en": "1968–1974"}},
+  {"name": "ЕЛШИБЕК ДЖАКАШЕВ", "translations": {"name_kk": "ЕЛШІБЕК ЖАҚАШЕВ", "name_en": "YELSHIBEK DZHAKASHEV", "nickname_kk": "Елшібек Жақашев", "nickname_en": "Yelshibek Dzhakashev", "years_in_ensemble_kk": "1968–1974", "years_in_ensemble_en": "1968–1974"}},
+  {"name": "КУРМАНАЙ ОМАРОВА", "translations": {}, "corrections": {"role_en": {"from": "solistka", "to": "soloist"}}}
+]

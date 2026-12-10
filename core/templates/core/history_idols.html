@@ -1,0 +1,54 @@
+{% extends 'core/base.html' %}
+{% load i18n static %}
+{% block title %}{{ page_title }}{% endblock %}
+{% block meta_description %}{% blocktrans %}Страницы Историй — вводная глава истории ансамбля «Дос-Мукасан»: путь самодеятельного студенческого коллектива к статусу национального достояния Казахстана.{% endblocktrans %}{% endblock %}
+{% block og_description %}{% blocktrans %}Страницы Историй — вводная глава истории ансамбля «Дос-Мукасан», ставшего визитной карточкой казахстанской эстрады.{% endblocktrans %}{% endblock %}
+
+{% block extra_head %}
+<style>
+.idols-preface-title {
+  text-align: center;
+  font-size: clamp(2.4rem, 6vw, 3.6rem);
+  letter-spacing: 0.02em;
+  margin: 0 auto 2rem;
+  position: relative;
+  padding-bottom: 1.2rem;
+}
+.idols-preface-title::after {
+  content: '';
+  position: absolute; bottom: 0; left: 50%;
+  transform: translateX(-50%);
+  width: calc(80 * var(--u)); height: 2px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+}
+.idols-legend-tag {
+  font-size: 1.15rem;
+  letter-spacing: 0.15em;
+  padding: 0.6rem 1.8rem;
+  border-width: 1px;
+  box-shadow: 0 0 calc(30 * var(--u)) rgba(226,215,151,0.15);
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<section class="section" style="padding-top:9rem">
+  <div class="container">
+    <article class="hist-article">
+
+      {% include "core/partials/preface.html" with with_quote=True %}
+
+    </article>
+
+  </div>
+</section>
+
+<section class="hist-hero" style="padding:3rem 0 4rem">
+  <div class="container">
+    <span class="tag idols-legend-tag">{% trans "Дос-Мукасан: Путь легенды" %}</span>
+    {% include "core/partials/history_toc.html" %}
+  </div>
+</section>
+
+{% endblock %}

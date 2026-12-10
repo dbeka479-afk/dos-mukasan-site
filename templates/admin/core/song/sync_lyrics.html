@@ -1,0 +1,265 @@
+{% extends "admin/base_site.html" %}
+{% load unfold %}
+
+{% block title %}Синхронизация текста: {{ song.title }} | Панель управления{% endblock %}
+
+{% block extrastyle %}
+{{ block.super }}
+<style>
+  #sync-page { --sync-line: var(--color-base-200); --sync-soft: var(--color-base-50); --sync-text: var(--color-font-important-light); }
+  html.dark #sync-page { --sync-line: var(--color-base-800); --sync-soft: var(--color-base-800); --sync-text: var(--color-font-important-dark); }
+
+  #sync-page .sync-head { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin: 8px 0 20px; }
+  #sync-page .sync-head__icon { display: flex; align-items: center; justify-content: center; width: 48px; height: 48px;
+    border-radius: var(--border-radius, 6px); background: var(--color-primary-100); color: var(--color-primary-700); }
+  html.dark #sync-page .sync-head__icon { background: rgb(from var(--color-primary-500) r g b / .18); color: var(--color-primary-400); }
+  #sync-page .sync-head__icon .material-symbols-outlined { font-size: 28px; }
+  #sync-page .sync-head h2 { margin: 0; font-size: 20px; font-weight: 600; color: var(--sync-text); }
+  #sync-page .sync-head p { margin: 2px 0 0; }
+  #sync-page .sync-head .sync-back { margin-left: auto; }
+
+  #sync-page .sync-grid { display: grid; gap: 16px; grid-template-columns: 1fr; align-items: start; margin-bottom: 16px; }
+  @media (min-width: 1024px) { #sync-page .sync-grid { grid-template-columns: 3fr 2fr; } }
+
+  #sync-page .sync-steps { margin: 0; padding: 0; list-style: none; counter-reset: step; }
+  #sync-page .sync-steps li { position: relative; padding: 0 0 12px 36px; line-height: 1.55; counter-increment: step; }
+  #sync-page .sync-steps li:last-child { padding-bottom: 0; }
+  #sync-page .sync-steps li::before { content: counter(step); position: absolute; left: 0; top: 0; width: 24px; height: 24px;
+    border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600;
+    background: var(--color-primary-100); color: var(--color-primary-700); }
+  html.dark #sync-page .sync-steps li::before { background: rgb(from var(--color-primary-500) r g b / .2); color: var(--color-primary-400); }
+
+  #sync-page kbd { display: inline-block; min-width: 22px; padding: 1px 6px; border-radius: 4px; font: 600 12px/18px inherit;
+    font-family: inherit; text-align: center; border: 1px solid var(--sync-line); border-bottom-width: 2px;
+    background: var(--sync-soft); color: var(--sync-text); }
+  #sync-page .sync-btn kbd { margin-left: 4px; border-color: rgb(255 255 255 / .35); background: rgb(255 255 255 / .15); color: inherit; }
+
+  #sync-page audio { width: 100%; display: block; }
+  #sync-page .sync-progress { margin-top: 16px; }
+  #sync-page .sync-progress__row { display: flex; justify-content: space-between; margin-bottom: 6px; }
+  #sync-page .sync-progress__track { height: 8px; border-radius: 999px; background: var(--sync-soft); overflow: hidden;
+    border: 1px solid var(--sync-line); }
+  #sync-page .sync-progress__bar { height: 100%; width: 0; background: var(--color-primary-500); transition: width .25s ease; }
+
+  #sync-page .sync-toolbar { position: sticky; top: 0; z-index: 30; display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+    padding: 12px; margin-bottom: 12px; }
+  #sync-page .sync-toolbar .sync-save { margin-left: auto; }
+  #sync-page .sync-save { background: #16a34a; border-color: #16a34a; color: #fff; }
+  #sync-page .sync-save:hover { background: #15803d; }
+
+  #sync-page .status { min-height: 0; margin: 0 0 12px; padding: 10px 12px; border-radius: var(--border-radius, 6px);
+    background: var(--sync-soft); color: var(--sync-text); }
+  #sync-page .status:empty { display: none; }
+  #sync-page .status.ok { background: #dcfce7; color: #15803d; }
+  #sync-page .status.err { background: #fee2e2; color: #b91c1c; }
+  html.dark #sync-page .status.ok { background: rgb(34 197 94 / .18); color: #4ade80; }
+  html.dark #sync-page .status.err { background: rgb(239 68 68 / .18); color: #f87171; }
+
+  #sync-page ol.lines { list-style: none; margin: 0; padding: 0; }
+  #sync-page ol.lines li { display: flex; gap: 16px; align-items: baseline; padding: 10px 12px; cursor: pointer;
+    border-top: 1px solid var(--sync-line); font-size: 16px; line-height: 1.45; color: var(--sync-text);
+    border-left: 3px solid transparent; transition: background .15s ease; }
+  #sync-page ol.lines li:first-child { border-top: 0; }
+  #sync-page ol.lines li:hover { background: var(--sync-soft); }
+  #sync-page ol.lines li .time { flex: 0 0 72px; font-family: Consolas, "SFMono-Regular", monospace; font-size: 13px;
+    color: var(--color-base-400); }
+  #sync-page ol.lines li.done .time { color: #16a34a; }
+  html.dark #sync-page ol.lines li.done .time { color: #4ade80; }
+  #sync-page ol.lines li.next { border-left-color: var(--color-primary-500); background: rgb(from var(--color-primary-500) r g b / .08); }
+  #sync-page ol.lines li.next .time::before { content: "▶ "; color: var(--color-primary-600); }
+  #sync-page ol.lines li.playing { border-left-color: var(--color-primary-500); background: rgb(from var(--color-primary-500) r g b / .18);
+    font-weight: 600; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div id="sync-page">
+  <div class="sync-head">
+    <div class="sync-head__icon"><span class="material-symbols-outlined">lyrics</span></div>
+    <div>
+      <h2>Синхронизация текста — {{ song.title }}</h2>
+      <p class="text-font-subtle-light dark:text-font-subtle-dark">Разметка текста по времени: на сайте строки подсвечиваются, когда их поют.</p>
+    </div>
+    {% component "unfold/components/button.html" with href=change_url variant="default" icon="arrow_back" class="sync-back" %}Вернуться к песне{% endcomponent %}
+  </div>
+
+  {% if not song.lyrics.strip %}
+    {% include "unfold/helpers/messages/warning.html" with message="У этой песни ещё нет текста. Сначала добавьте текст на странице песни, потом возвращайтесь сюда." %}
+  {% else %}
+    {% if has_other_marking %}
+      <div class="mb-4 px-3 py-2.5 leading-[18px] rounded-default bg-orange-100 text-orange-700 dark:bg-orange-500/20 dark:text-orange-400">
+        У этой песни уже есть <b>текст по времени</b>, сделанный по записи (с повторами припева или в другом порядке).
+        Поправить строку или время проще прямо в поле «Текст по времени» на странице песни.
+        Если разметить здесь заново и сохранить, тот текст заменится.
+      </div>
+    {% endif %}
+
+    <div class="sync-grid">
+      {% component "unfold/components/card.html" with title="Как разметить" %}
+        <ol class="sync-steps">
+          <li>Нажмите <b>«Начать сначала»</b> — песня заиграет с начала.</li>
+          <li>Когда певец <b>начинает</b> петь строку, отмеченную стрелкой ▶, нажмите <kbd>Пробел</kbd> или кнопку <b>«Отметить строку»</b>.</li>
+          <li>Ошиблись — <b>«Отменить последнюю»</b> (<kbd>Backspace</kbd>). Или нажмите на любую строку: песня перемотается чуть раньше неё, и разметку можно продолжить с этой строки.</li>
+          <li>Когда все строки размечены, нажмите <b>«Проверить»</b> — песня заиграет с подсветкой строк.</li>
+          <li>Всё совпадает — нажмите <b>«Сохранить»</b>.</li>
+        </ol>
+      {% endcomponent %}
+
+      {% component "unfold/components/card.html" with title="Запись песни" %}
+        <audio id="audio" controls preload="auto" src="{{ song.audio_file.url }}"></audio>
+        <div class="sync-progress">
+          <div class="sync-progress__row">
+            <span class="font-semibold text-important">Прогресс разметки</span>
+            <span class="text-font-subtle-light dark:text-font-subtle-dark" id="progress"></span>
+          </div>
+          <div class="sync-progress__track"><div class="sync-progress__bar" id="progress-bar"></div></div>
+        </div>
+      {% endcomponent %}
+    </div>
+
+    <div class="sync-toolbar bar bg-white border border-base-200 rounded-default shadow-xs dark:bg-base-900 dark:border-base-800">
+      <button type="button" id="start" class="sync-btn font-medium inline-flex items-center gap-1 relative rounded-default justify-center whitespace-nowrap cursor-pointer px-3 py-2 border border-base-200 bg-white shadow-xs text-important dark:border-base-700 dark:bg-transparent hover:bg-base-100/80 dark:hover:bg-base-800/80"><span class="material-symbols-outlined">replay</span> Начать сначала</button>
+      <button type="button" id="mark" class="sync-btn font-medium inline-flex items-center gap-1 relative rounded-default justify-center whitespace-nowrap cursor-pointer px-3 py-2 border border-transparent bg-primary-600 text-white hover:bg-primary-600/80 sync-mark"><span class="material-symbols-outlined">touch_app</span> Отметить строку <kbd>Пробел</kbd></button>
+      <button type="button" id="undo" class="sync-btn font-medium inline-flex items-center gap-1 relative rounded-default justify-center whitespace-nowrap cursor-pointer px-3 py-2 border border-base-200 bg-white shadow-xs text-important dark:border-base-700 dark:bg-transparent hover:bg-base-100/80 dark:hover:bg-base-800/80"><span class="material-symbols-outlined">undo</span> Отменить последнюю</button>
+      <button type="button" id="check" class="sync-btn font-medium inline-flex items-center gap-1 relative rounded-default justify-center whitespace-nowrap cursor-pointer px-3 py-2 border border-base-200 bg-white shadow-xs text-important dark:border-base-700 dark:bg-transparent hover:bg-base-100/80 dark:hover:bg-base-800/80"><span class="material-symbols-outlined">play_circle</span> Проверить</button>
+      <button type="button" id="save" class="sync-btn font-medium inline-flex items-center gap-1 relative rounded-default justify-center whitespace-nowrap cursor-pointer px-3 py-2 border sync-save"><span class="material-symbols-outlined">save</span> Сохранить</button>
+    </div>
+
+    <div class="status" id="status"></div>
+
+    {% component "unfold/components/card.html" with title="Строки песни" %}
+      <ol class="lines" id="lines"></ol>
+    {% endcomponent %}
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block footer %}
+{{ block.super }}
+{% if song.lyrics.strip %}
+{{ lines|json_script:"sync-lines" }}
+{{ times|json_script:"sync-times" }}
+<script>
+(function () {
+  var LINES = JSON.parse(document.getElementById('sync-lines').textContent);
+  var times = JSON.parse(document.getElementById('sync-times').textContent);
+  var audio = document.getElementById('audio');
+  var list = document.getElementById('lines');
+  var statusEl = document.getElementById('status');
+  var progressEl = document.getElementById('progress');
+  var progressBar = document.getElementById('progress-bar');
+  var saveUrl = window.location.pathname;
+  var csrf = '{{ csrf_token }}';
+  var dirty = false;
+
+  function fmt(t) {
+    if (t == null) return '—';
+    var m = Math.floor(t / 60), s = (t % 60).toFixed(1);
+    return m + ':' + (s < 10 ? '0' : '') + s;
+  }
+  function say(text, cls) { statusEl.textContent = text; statusEl.className = 'status ' + (cls || ''); }
+
+  var items = LINES.map(function (text, i) {
+    var li = document.createElement('li');
+    var time = document.createElement('span'); time.className = 'time';
+    var body = document.createElement('span'); body.textContent = text;
+    li.appendChild(time); li.appendChild(body);
+    li.addEventListener('click', function () { restartFrom(i); });
+    list.appendChild(li);
+    return { li: li, time: time };
+  });
+
+  function render() {
+    items.forEach(function (it, i) {
+      it.time.textContent = fmt(times[i]);
+      it.li.classList.toggle('done', times[i] != null);
+      it.li.classList.toggle('next', i === times.length);
+    });
+    progressEl.textContent = 'Размечено ' + times.length + ' из ' + LINES.length;
+    progressBar.style.width = (LINES.length ? times.length / LINES.length * 100 : 0) + '%';
+    var next = items[times.length];
+    if (next && !audio.paused) next.li.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }
+
+  function mark() {
+    if (times.length >= LINES.length) { say('Все строки уже размечены. Нажмите «Проверить» или «Сохранить».'); return; }
+    if (audio.paused) { say('Сначала запустите песню.', 'err'); return; }
+    var t = Math.round(audio.currentTime * 100) / 100;
+    if (times.length && t < times[times.length - 1]) t = times[times.length - 1];
+    times.push(t); dirty = true; say('');
+    render();
+    if (times.length === LINES.length) say('Все строки размечены. Нажмите «Проверить», а потом «Сохранить».', 'ok');
+  }
+
+  function undo() {
+    if (!times.length) return;
+    var t = times.pop(); dirty = true;
+    audio.currentTime = Math.max(0, t - 3);
+    render();
+    say('Последняя отметка убрана. Песня перемотана на 3 секунды раньше.');
+  }
+
+  function restartFrom(i) {
+    if (i > times.length) { say('Сначала разметьте предыдущие строки.', 'err'); return; }
+    var back = i > 0 ? times[i - 1] : 0;
+    times = times.slice(0, i); dirty = true;
+    audio.currentTime = Math.max(0, back - 1);
+    audio.play();
+    render();
+    say('Продолжайте разметку со строки ' + (i + 1) + '.');
+  }
+
+  document.getElementById('start').addEventListener('click', function () {
+    if (times.length && !confirm('Начать разметку заново? Текущие отметки будут убраны.')) return;
+    times = []; dirty = true; audio.currentTime = 0; audio.play(); render(); say('');
+  });
+  document.getElementById('mark').addEventListener('click', mark);
+  document.getElementById('undo').addEventListener('click', undo);
+  document.getElementById('check').addEventListener('click', function () {
+    if (times.length !== LINES.length) { say('Сначала разметьте все строки.', 'err'); return; }
+    audio.currentTime = Math.max(0, times[0] - 2); audio.play();
+    say('Проверка: смотрите, загорается ли строка ровно когда её поют.');
+  });
+  document.getElementById('save').addEventListener('click', function () {
+    if (times.length && times.length !== LINES.length) { say('Разметьте все строки, прежде чем сохранять.', 'err'); return; }
+    fetch(saveUrl, {
+      method: 'POST', credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrf },
+      body: JSON.stringify({ times: times })
+    }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+      .then(function (res) {
+        if (res.ok && res.d.ok) { dirty = false; say('Сохранено. На сайте строки этой песни теперь подсвечиваются.', 'ok'); }
+        else say(res.d.error || 'Не удалось сохранить.', 'err');
+      })
+      .catch(function () { say('Не удалось сохранить: нет связи с сайтом.', 'err'); });
+  });
+
+  function typing(el) {
+    if (!el) return false;
+    var tag = el.tagName;
+    return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || el.isContentEditable;
+  }
+  document.addEventListener('keydown', function (e) {
+    if (e.code !== 'Space' && e.code !== 'Backspace') return;
+    if (typing(e.target)) return;
+    e.preventDefault();
+    if (e.repeat) return;
+    if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
+    if (e.code === 'Space') mark(); else undo();
+  });
+  document.querySelectorAll('.bar button').forEach(function (b) {
+    b.addEventListener('click', function () { b.blur(); });
+  });
+
+  audio.addEventListener('timeupdate', function () {
+    var cur = -1;
+    for (var i = 0; i < times.length; i++) { if (times[i] <= audio.currentTime + 0.05) cur = i; else break; }
+    items.forEach(function (it, i) { it.li.classList.toggle('playing', i === cur && times.length === LINES.length); });
+  });
+
+  window.addEventListener('beforeunload', function (e) { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+  render();
+})();
+</script>
+{% endif %}
+{% endblock %}

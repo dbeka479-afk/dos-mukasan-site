@@ -1,0 +1,7 @@
+{% load i18n %}
+<div class="article-reader">
+  {% include "core/partials/article_body.html" %}
+  {% if doc.file %}
+  <a class="doc-content__link" href="{{ doc.file.url }}" target="_blank" rel="noopener">{% trans "⬇ Открыть / скачать" %} PDF</a>
+  {% endif %}
+</div>

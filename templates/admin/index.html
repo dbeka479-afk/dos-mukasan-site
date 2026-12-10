@@ -1,0 +1,167 @@
+{% extends "admin/base.html" %}
+{% load i18n %}
+
+{% block title %}Дашборд | Дос-Мұқасан{% endblock %}
+
+{% block content %}
+
+<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mb-6">
+
+  <a href="{% url 'admin:core_ensemblemember_changelist' %}"
+     class="bg-white dark:bg-base-900 border border-base-200 dark:border-base-800
+            rounded-default p-4 flex flex-col gap-1 hover:border-primary-300
+            dark:hover:border-primary-700 hover:shadow-md transition-all">
+    <span class="material-symbols-outlined text-primary-500 text-2xl">group</span>
+    <span class="text-3xl font-bold text-font-important-light dark:text-font-important-dark">{{ members_count }}</span>
+    <span class="text-xs text-font-subtle-light dark:text-font-subtle-dark uppercase tracking-wide">{% trans "Участники" %}</span>
+  </a>
+
+  <a href="{% url 'admin:core_song_changelist' %}"
+     class="bg-white dark:bg-base-900 border border-base-200 dark:border-base-800
+            rounded-default p-4 flex flex-col gap-1 hover:border-primary-300
+            dark:hover:border-primary-700 hover:shadow-md transition-all">
+    <span class="material-symbols-outlined text-primary-500 text-2xl">music_note</span>
+    <span class="text-3xl font-bold text-font-important-light dark:text-font-important-dark">{{ songs_count }}</span>
+    <span class="text-xs text-font-subtle-light dark:text-font-subtle-dark uppercase tracking-wide">{% trans "Песни" %}</span>
+  </a>
+
+  <a href="{% url 'admin:core_photo_changelist' %}"
+     class="bg-white dark:bg-base-900 border border-base-200 dark:border-base-800
+            rounded-default p-4 flex flex-col gap-1 hover:border-primary-300
+            dark:hover:border-primary-700 hover:shadow-md transition-all">
+    <span class="material-symbols-outlined text-primary-500 text-2xl">photo_library</span>
+    <span class="text-3xl font-bold text-font-important-light dark:text-font-important-dark">{{ photos_count }}</span>
+    <span class="text-xs text-font-subtle-light dark:text-font-subtle-dark uppercase tracking-wide">{% trans "Галерея" %}</span>
+  </a>
+
+  <a href="{% url 'admin:core_archivedocument_changelist' %}"
+     class="bg-white dark:bg-base-900 border border-base-200 dark:border-base-800
+            rounded-default p-4 flex flex-col gap-1 hover:border-primary-300
+            dark:hover:border-primary-700 hover:shadow-md transition-all">
+    <span class="material-symbols-outlined text-primary-500 text-2xl">folder_open</span>
+    <span class="text-3xl font-bold text-font-important-light dark:text-font-important-dark">{{ archive_count }}</span>
+    <span class="text-xs text-font-subtle-light dark:text-font-subtle-dark uppercase tracking-wide">{% trans "Архив" %}</span>
+  </a>
+
+  <a href="{% url 'admin:core_timelineevent_changelist' %}"
+     class="bg-white dark:bg-base-900 border border-base-200 dark:border-base-800
+            rounded-default p-4 flex flex-col gap-1 hover:border-primary-300
+            dark:hover:border-primary-700 hover:shadow-md transition-all">
+    <span class="material-symbols-outlined text-primary-500 text-2xl">timeline</span>
+    <span class="text-3xl font-bold text-font-important-light dark:text-font-important-dark">{{ timeline_count }}</span>
+    <span class="text-xs text-font-subtle-light dark:text-font-subtle-dark uppercase tracking-wide">{% trans "Хронология" %}</span>
+  </a>
+
+</div>
+
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
+
+  <a href="{% url 'admin:core_ensemblemember_add' %}"
+     class="bg-primary-50 dark:bg-primary-950 border border-primary-200 dark:border-primary-800
+            rounded-default p-4 flex items-center gap-3 hover:bg-primary-100
+            dark:hover:bg-primary-900 transition-all">
+    <span class="material-symbols-outlined text-primary-600 dark:text-primary-400 text-xl">person_add</span>
+    <span class="text-sm font-medium text-primary-700 dark:text-primary-300">{% trans "Добавить участника" %}</span>
+  </a>
+
+  <a href="{% url 'admin:core_song_add' %}"
+     class="bg-primary-50 dark:bg-primary-950 border border-primary-200 dark:border-primary-800
+            rounded-default p-4 flex items-center gap-3 hover:bg-primary-100
+            dark:hover:bg-primary-900 transition-all">
+    <span class="material-symbols-outlined text-primary-600 dark:text-primary-400 text-xl">library_add</span>
+    <span class="text-sm font-medium text-primary-700 dark:text-primary-300">{% trans "Добавить песню" %}</span>
+  </a>
+
+  <a href="{% url 'admin:core_photo_add' %}"
+     class="bg-primary-50 dark:bg-primary-950 border border-primary-200 dark:border-primary-800
+            rounded-default p-4 flex items-center gap-3 hover:bg-primary-100
+            dark:hover:bg-primary-900 transition-all">
+    <span class="material-symbols-outlined text-primary-600 dark:text-primary-400 text-xl">add_photo_alternate</span>
+    <span class="text-sm font-medium text-primary-700 dark:text-primary-300">{% trans "Добавить фото/видео" %}</span>
+  </a>
+
+  <a href="{% url 'admin:core_archivedocument_add' %}"
+     class="bg-primary-50 dark:bg-primary-950 border border-primary-200 dark:border-primary-800
+            rounded-default p-4 flex items-center gap-3 hover:bg-primary-100
+            dark:hover:bg-primary-900 transition-all">
+    <span class="material-symbols-outlined text-primary-600 dark:text-primary-400 text-xl">note_add</span>
+    <span class="text-sm font-medium text-primary-700 dark:text-primary-300">{% trans "Добавить в архив" %}</span>
+  </a>
+
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+
+  <div class="lg:col-span-2 bg-white dark:bg-base-900 border border-base-200
+              dark:border-base-800 rounded-default overflow-hidden">
+    <div class="border-b border-base-200 dark:border-base-800 px-5 py-3 flex items-center justify-between">
+      <h2 class="font-semibold text-[15px] text-font-important-light dark:text-font-important-dark flex items-center gap-2">
+        <span class="material-symbols-outlined text-base text-primary-500">history</span>
+        {% trans "Последние действия" %}
+      </h2>
+      <a href="{% url 'admin:auditlog_logentry_changelist' %}"
+         class="text-xs text-primary-600 dark:text-primary-400 hover:underline">{% trans "Все записи →" %}</a>
+    </div>
+    {% if recent_log %}
+    <ul class="divide-y divide-base-100 dark:divide-base-800">
+      {% for entry in recent_log %}
+      <li class="px-5 py-3 flex items-start gap-3 hover:bg-base-50 dark:hover:bg-base-800 transition-colors">
+        <span class="material-symbols-outlined text-base mt-0.5
+          {% if entry.action == 0 %}text-green-500
+          {% elif entry.action == 1 %}text-primary-500
+          {% else %}text-red-500{% endif %}">
+          {% if entry.action == 0 %}add_circle
+          {% elif entry.action == 1 %}edit
+          {% else %}delete{% endif %}
+        </span>
+        <div class="flex-1 min-w-0">
+          <div class="text-sm text-font-default-light dark:text-font-default-dark font-medium truncate">
+            {{ entry.object_repr|truncatechars:55 }}
+          </div>
+          <div class="text-xs text-font-subtle-light dark:text-font-subtle-dark mt-0.5">
+            {{ entry.content_type.name }}
+            {% if entry.actor %}&nbsp;·&nbsp;{{ entry.actor }}{% endif %}
+            &nbsp;·&nbsp;{{ entry.timestamp|timesince }}&nbsp;{% trans "назад" %}
+          </div>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <div class="px-5 py-8 text-center text-font-subtle-light dark:text-font-subtle-dark text-sm">
+      {% trans "Действий пока нет" %}
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="bg-white dark:bg-base-900 border border-base-200 dark:border-base-800 rounded-default overflow-hidden">
+    <div class="border-b border-base-200 dark:border-base-800 px-5 py-3">
+      <h2 class="font-semibold text-[15px] text-font-important-light dark:text-font-important-dark flex items-center gap-2">
+        <span class="material-symbols-outlined text-base text-primary-500">open_in_new</span>
+        {% trans "Страницы сайта" %}
+      </h2>
+    </div>
+    <nav class="p-2">
+      {% for item in site_links %}
+      <a href="{{ item.url }}" target="_blank" rel="noopener"
+         class="flex items-center gap-2.5 px-3 py-2.5 rounded-md text-sm
+                text-font-default-light dark:text-font-default-dark
+                hover:bg-base-50 dark:hover:bg-base-800 transition-colors">
+        <span class="material-symbols-outlined text-base text-font-subtle-light dark:text-font-subtle-dark">arrow_outward</span>
+        {{ item.title }}
+      </a>
+      {% empty %}
+      <a href="/" target="_blank" rel="noopener"
+         class="flex items-center gap-2.5 px-3 py-2.5 rounded-md text-sm
+                text-font-default-light dark:text-font-default-dark
+                hover:bg-base-50 dark:hover:bg-base-800 transition-colors">
+        <span class="material-symbols-outlined text-base text-font-subtle-light dark:text-font-subtle-dark">arrow_outward</span>
+        {% trans "Главная" %}
+      </a>
+      {% endfor %}
+    </nav>
+  </div>
+
+</div>
+
+{% endblock %}
